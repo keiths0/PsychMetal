@@ -1,0 +1,5 @@
+# VPixx's files are VPixx's: they stay on this machine and off GitHub.
+# Only this file and the README are tracked.
+*
+!.gitignore
+!README.md

@@ -1,0 +1,985 @@
+{
+  "contractVersion": 1,
+  "freeze": "0.12.0 API candidate",
+  "python": {
+    "PsychMetalError": {
+      "kind": "exception"
+    },
+    "background_color": {
+      "arguments": "w, color",
+      "documentation": "background_color(w, color) -> the RGBA it set, 0..1."
+    },
+    "blend_function": {
+      "arguments": "w, mode=None",
+      "documentation": "old = blend_function(w[, 'alpha' | 'add' | 'copy']) sets how what is drawn from\nnow on combines with what is already there. 'alpha' (the default) covers it\nin proportion to alpha; 'add' adds colour times alpha to it, so overlapping\ndraws sum; 'copy' replaces it, alpha included, which is how to clear an\noffscreen window to transparent. The mode is kept across flip."
+    },
+    "clip": {
+      "arguments": "w, rect=_KEEP_CLIP",
+      "documentation": "old = clip(w, rect) confines everything drawn from now on to rect, [left, top,\nright, bottom] in whole pixels of what is drawn into. clip(w, None) ends it;\nclip(w) only reports it."
+    },
+    "close": {
+      "arguments": "w",
+      "documentation": "close(w) releases the session. Queued work is cancelled. With an offscreen\nwindow's handle it closes that offscreen window only."
+    },
+    "close_movie": {
+      "arguments": "movie",
+      "documentation": "Releases a movie and the sounds made from it."
+    },
+    "close_shader": {
+      "arguments": "w, shader",
+      "documentation": "Expire a shader handle; queued frames and native timelines retain it."
+    },
+    "close_texture": {
+      "arguments": "w, tex",
+      "documentation": "close_texture(w, tex); handles expire permanently."
+    },
+    "color_range": {
+      "arguments": "w, new_range=None",
+      "documentation": "old = color_range(w[, new_range])."
+    },
+    "create_shader": {
+      "arguments": "w, source",
+      "documentation": "Compile a custom psychmetal_main fragment function before a trial.\n\nFixed ABI, normalized straight RGBA output and sixteen scalar parameters.\nSee CUSTOM-SHADERS.md. Compilation errors include Metal diagnostics."
+    },
+    "diagnostic": {
+      "arguments": "w",
+      "documentation": "Drain pending work and return confirmed history and stage timings (a dict),\nwith the same fields as PsychMetal('Diagnostic', w)."
+    },
+    "draw_arc": {
+      "arguments": "w, color=None, rect=None, start_angle=None, arc_angle=None, angle=None",
+      "documentation": "draw_arc(w, color, rect, start_angle, arc_angle) draws the arc one pixel wide,\nas Screen('DrawArc'): frame_arc with a pen of 1."
+    },
+    "draw_dots": {
+      "arguments": "w, xy, size=None, color=None, center=None, dot_type=None, lenient=None, angle=None",
+      "documentation": "draw_dots(w, xy 2xN[, size, color, center, dot_type, lenient, angle]); dot_type 0 square,\n1-4 round. angle turns the dots (and each square) about center, in degrees\nclockwise. lenient is Screen's (0 or 1) and changes nothing."
+    },
+    "draw_gabor": {
+      "arguments": "w, color=None, rect=None, sigma=None, freq=None, angle=None, phase=None, rotation=None",
+      "documentation": "draw_gabor(w[, color, rect, sigma, freq, angle, phase, rotation]): sigma as a fraction of\nthe rect's half-size, spatial frequency in cycles per pixel, orientation and\nphase in degrees. The orientation (angle, as it has always been here) is the\nfrequency vector's angle clockwise from the right, as make_stimulus's: 0 gives\nvertical bars. rotation turns each whole patch, envelope and carrier, about its\ncentre, in degrees clockwise: the trailing angle MATLAB's DrawGabor takes."
+    },
+    "draw_lines": {
+      "arguments": "w, xy, width=None, color=None, center=None, smooth=None, lenient=None, angle=None",
+      "documentation": "draw_lines(w, xy 2xN with N even[, width, color, center, smooth, lenient, angle]): endpoint\npairs. angle turns the lines about center, in degrees clockwise. smooth (0-2) and\nlenient (0 or 1) are Screen's and change nothing: lines are always antialiased."
+    },
+    "draw_masked_texture": {
+      "arguments": "w, tex, mask=None, src_rect=None, dst_rect=None, angle=0, filter_mode=1, global_alpha=None, modulate_color=None, coverage=None",
+      "documentation": "Draw a still image through analytic and/or one-channel texture coverage.\n\nCoordinates, angles, tint and alpha follow draw_texture. Crops must lie\ninside the source and have positive size. The mask covers the destination,\nrotating with it; cropping the image does not crop the mask. Source alpha,\ntint alpha, image coverage and analytic coverage multiply. Texture versions\nand mask parameters are captured at draw time. No CPU image rescaling."
+    },
+    "draw_movie_frame": {
+      "arguments": "w, movie, index, src_rect=None, dst_rect=None, angle=0, filter_mode=1, global_alpha=None, modulate_color=None",
+      "documentation": "draw_movie_frame(w, movie, index[, src_rect, dst_rect, angle, filter_mode, global_alpha, modulate_color])\n\nDraws frame `index` (from 0) into this frame, as draw_texture draws a\ntexture, so a movie can be part of any stimulus. Drawing the frame after the\nlast one drawn continues decoding; any other frame is decoded from the\nnearest frame before it that can be decoded alone (every frame, in ProRes)."
+    },
+    "draw_noise": {
+      "arguments": "w, rect, seed=None, distribution=None, chroma=None, mean=None, spread=None, values=False, angle=None",
+      "documentation": "seed = draw_noise(w, rect[, seed, distribution, chroma, mean, spread, angle=]).\nWith values=True returns (seed, noise values) as MATLAB's second output does.\nangle turns the field about its centre, in degrees clockwise; its values are the same."
+    },
+    "draw_shader": {
+      "arguments": "w, shader, parameters=None, dst_rect=None, mask=None, coverage=None, angle=None",
+      "documentation": "Queue a custom shader, copying up to sixteen finite scalar parameters.\n\nParameters are raw normalized shader values, independent of ColorRange.\nOptional analytic/image coverage follows draw_stimulus. No compilation\nor GPU allocation occurs here; use create_shader outside the trial. angle\nturns the destination about its centre, in degrees clockwise."
+    },
+    "draw_stimulus": {
+      "arguments": "w, stimulus, dst_rect=None, mask=None, coverage=None, angle=None, **overrides",
+      "documentation": "Draw a reusable recipe, optionally overriding parameters for this draw.\n\nmask is an analytic make_mask recipe or a MakeTexture one-channel coverage\nhandle (0 transparent, 1 opaque). coverage accepts an additional analytic\nrecipe when mask is an image handle. All coverage factors multiply the\nprocedural aperture and opacity. Coverage scales to dst_rect;\ncarrier frequency and noise grain remain in display pixels. Parameters\nand the current mask texture version are captured at draw time. angle turns\nthe whole stimulus, aperture and pattern, about its centre, in degrees clockwise."
+    },
+    "draw_text": {
+      "arguments": "w, text, x=None, y=None, color=None, size=None, font=None, wrap_width=None, angle=None",
+      "documentation": "(rect, ascent) = draw_text(w, text[, x, y, color, size, font, wrap_width]) draws\ntext with its top left at (x, y) in pixels; None for x centres each line and\nNone for y centres the block. Newlines separate lines, and wrap_width\n(pixels) breaks lines between words. size is in pixels (default a thirtieth\nof the window height); font is a name (default Helvetica). rect is where it\nwas drawn.\n\nText is drawn in order with everything else. Each new line, font or size is\nrendered once and kept. angle turns it about (x, y), or about the middle where\nit is centred, in degrees clockwise; rect is then where it would have been."
+    },
+    "draw_texture": {
+      "arguments": "w, tex, src_rect=None, dst_rect=None, angle=None, filter_mode=None, global_alpha=None, modulate_color=None",
+      "documentation": "draw_texture(w, tex[, src_rect, dst_rect, angle, filter_mode, global_alpha, modulate_color])\n\nRectangles are in pixels; angle in degrees; filter_mode 0 nearest or 1\nlinear (default). global_alpha and modulate_color use the colour range.\nThe default dst_rect is the source at native size, centred in the window.\nOne texture of draw_textures, which takes the same arguments."
+    },
+    "draw_textures": {
+      "arguments": "w, texs, src_rects=None, dst_rects=None, angles=None, filter_modes=None, global_alphas=None, modulate_colors=None",
+      "documentation": "draw_textures(w, texs[, src_rects, dst_rects, angles, filter_modes, global_alphas, modulate_colors])\n\nMany textures in one call, as Screen('DrawTextures'), drawn in order. Each\nargument is one value for every draw or one per draw: texs a handle or a\nsequence of handles, rectangles [l t r b] or 4xN, angles, filter modes and\nglobal alphas scalars or length N, colours one colour or 3xN/4xN. Defaults\nas draw_texture. Every draw is checked before any is queued."
+    },
+    "environment_report": {
+      "arguments": "w=None",
+      "documentation": "Engine, OS, GPU and Python versions; optional window diagnostics (may wait)."
+    },
+    "export_environment_report": {
+      "arguments": "path, w=None",
+      "documentation": "Save an environment report as a new JSON file. Does not overwrite files."
+    },
+    "fill_arc": {
+      "arguments": "w, color=None, rect=None, start_angle=None, arc_angle=None, angle=None",
+      "documentation": "fill_arc(w, color, rect, start_angle, arc_angle[, angle]) fills a wedge of the ellipse\nin rect, as Screen('FillArc'): angles in degrees, 0 at the top and increasing\nclockwise; arc_angle may be negative. rect may be 4xN, with an angle or one per\nrect. angle turns each about its rect's centre. Drawn on the GPU and antialiased."
+    },
+    "fill_oval": {
+      "arguments": "w, color=None, rect=None, pen_width=None, angle=None",
+      "documentation": "fill_oval(w[, color, rect, angle=])."
+    },
+    "fill_poly": {
+      "arguments": "w, color, points, angle=None",
+      "documentation": "fill_poly(w, color, points[, angle]) fills a polygon: points is (N, 2), one [x, y] per\nrow, closed automatically, concave or self-crossing as you like (even-odd\nrule). Drawn on the GPU and antialiased; the cost grows with the number of\npoints times the pixels the polygon covers. angle turns it about its bounding\nbox's centre, in degrees clockwise."
+    },
+    "fill_rect": {
+      "arguments": "w, color=None, rect=None, pen_width=None, angle=None",
+      "documentation": "fill_rect(w[, color, rect, angle=]); rect is [l t r b] or 4xN, colours one or 3xN/4xN.\nangle turns each rect about its own centre, in degrees clockwise: one, or one\nfor each. So for every drawing function; see rotate for more."
+    },
+    "flip": {
+      "arguments": "w, when=None",
+      "documentation": "(vbl, stimulus_onset, flip_return, missed, slipped) = flip(w[, when]).\n\nThe timestamps are predictions: the display reports when the frame was\nshown about a refresh later, and flip_info(w) and diagnostic(w) give it.\nmissed is negative when the deadline was met, as in Screen. A GPU failure\nor no drawable raises an error. A frame that was submitted but never shown does\nnot: flip returns its projected time, and flip_info(w) reports it.\n\nWith when, flip hands the frame over and returns at once, however far ahead\nwhen is. A flip without when made before that frame's refresh shows its\nframe at the refresh after it: that flip waits until half a refresh before\nthe earlier frame's refresh, so a loop is held there, not run ahead."
+    },
+    "flip_info": {
+      "arguments": "w",
+      "documentation": "What became of the last flip, and counts for the session: a dict with\nconfirmed, dropped, slipped (refreshes), queueMs, flipMs, flips,\ndroppedFrames and slipFlips. confirmed means the display has reported the\nframe shown, dropped that it has reported it never shown. The report comes\nabout a refresh after flip returns, and until then both are False; the next flip makes them about the next\nframe. So in a loop that flips every refresh they say nothing, and\ndroppedFrames is what to read, when the trial is over: it counts every\nframe of the session reported never shown, queued frames included,\nwhenever its report came."
+    },
+    "frame_arc": {
+      "arguments": "w, color=None, rect=None, start_angle=None, arc_angle=None, pen_width=None, pen_height=None, pen_style=None, angle=None",
+      "documentation": "frame_arc(w, color, rect, start_angle, arc_angle[, pen_width, pen_height, pen_style, angle])\ndraws the arc of the ellipse in rect as a band pen_width pixels wide (default 1)\ninside its edge, with no radii, as Screen('FrameArc'). Angles as fill_arc's.\npen_height (equal to pen_width) and pen_style (0) are Screen's."
+    },
+    "frame_oval": {
+      "arguments": "w, color=None, rect=None, pen_width=None, pen_height=None, pen_style=None, angle=None",
+      "documentation": "frame_oval(w[, color, rect, pen_width, pen_height, pen_style, angle]). pen_height and\npen_style are Screen's: an oval's pen is round (pen_height equal to pen_width)\nand solid (pen_style 0)."
+    },
+    "frame_poly": {
+      "arguments": "w, color, points, pen_width=None, angle=None",
+      "documentation": "frame_poly(w, color, points[, pen_width]) strokes a polygon's outline, pen_width\npixels wide (default 1), centred on its edges, with round corners. Drawn on\nthe GPU and antialiased."
+    },
+    "frame_rect": {
+      "arguments": "w, color=None, rect=None, pen_width=None, angle=None",
+      "documentation": "frame_rect(w[, color, rect, pen_width, angle])."
+    },
+    "frame_stats": {
+      "arguments": "d, ifi, discard=0",
+      "documentation": "Presentation statistics from a diagnostic() history, as PsychMetalFrameStats.\n\nframe_stats(d, ifi) uses every row; frame_stats(d, ifi, 120) discards the\nfirst 120. Intervals are taken only between ADJACENT confirmed rows, and the\nrate comes from the MEAN interval, not the median, which would hide dropped\nframes. Returns a dict: frames, confirmed, unconfirmed, achievedHz,\nmedianIntervalMs, p99IntervalMs, minIntervalMs, maxIntervalMs, spreadMs,\nonePerRefresh, skipped, gaps, leadMedianMs, leadRefreshes, pipelineLeadMs,\npipelineRefreshes, drawableWaitMs."
+    },
+    "get_flip_interval": {
+      "arguments": "w",
+      "documentation": "The period measured from confirmed frames once 30 are in, else the nominal period."
+    },
+    "get_image": {
+      "arguments": "w, rect=None, out=None",
+      "documentation": "image = get_image(w[, rect]): the last flipped frame as a uint8 (H, W, 3) RGB array,\nas uint16 running 0..1023 from bit_depth=10, or as float32 linear Display-P3\nRGB from hdr=True. HDR values can exceed 1.\n\nThe pixels are copied from the frame's own drawable after rendering and\nbefore presentation. rect is [left, top, right, bottom] in whole pixels;\nomit it for the whole frame. Requires open_window(readback=True). It shows\nwhat the GPU rendered, not what the display emitted. A full frame is\nwidth * height * 3 bytes; pass a rect to keep many frames.\n\nOptional out is a writable C-contiguous numpy array with the exact output\nshape and dtype (uint8, uint16 for 10-bit SDR, float32 for HDR). It is filled and\nreturned unchanged, avoiding a new allocation. Do not access it on another\nthread during the call. This still waits for the latest GPU frame; it is\nnot an asynchronous capture queue."
+    },
+    "get_mouse": {
+      "arguments": "w",
+      "documentation": "(x, y, buttons) in window pixels; buttons is bool[3]: left, right, centre."
+    },
+    "get_secs": {
+      "arguments": "",
+      "documentation": "Engine seconds; logical during virtual recording. Device diagnostics stay physical."
+    },
+    "grid_anchor": {
+      "arguments": "w",
+      "documentation": "(anchor, period, samples) of the measured refresh grid; anchor is NaN before the first confirmed frame."
+    },
+    "hdr_exposure": {
+      "arguments": "w, stops=0",
+      "documentation": "Scale HDR output by 2**stops, -16..16. This does not set absolute nits."
+    },
+    "hdr_info": {
+      "arguments": "w",
+      "documentation": "Current/potential EDR headroom and relative-linear output units.\n\nQuery outside the timed loop; brightness and power settings change headroom."
+    },
+    "hide_cursor": {
+      "arguments": "",
+      "documentation": "Hide the mouse cursor. get_mouse keeps reporting its position."
+    },
+    "kb_check": {
+      "arguments": "",
+      "documentation": "(key_is_down, secs, key_code): key_code is bool[256], index = HID usage - 1.\nThere is no device number: macOS merges every keyboard into one state."
+    },
+    "kb_name": {
+      "arguments": "key",
+      "documentation": "Name -> 0-based key index; index -> name; key_code bool[256] -> list of names."
+    },
+    "kb_queue_check": {
+      "arguments": "",
+      "documentation": "(pressed, first_press, first_release, last_press, last_release), each array[256]."
+    },
+    "kb_queue_create": {
+      "arguments": "key_mask=None, poll_interval=None",
+      "documentation": "kb_queue_create([key_mask256, poll_seconds]). The mask is indexed like key_code."
+    },
+    "kb_queue_flush": {
+      "arguments": "",
+      "documentation": "Clear events and summaries, discarding scans that overlap the flush."
+    },
+    "kb_queue_get_events": {
+      "arguments": "",
+      "documentation": "(events, dropped): events is an n x 3 array [detection time, key index, pressed].\nTimes are polled detection times, not hardware event times."
+    },
+    "kb_queue_release": {
+      "arguments": "",
+      "documentation": "Stop and free the keyboard queue; releasing when there is none is harmless."
+    },
+    "kb_queue_start": {
+      "arguments": "",
+      "documentation": "Start background key polling on the queue from kb_queue_create; starting again is harmless."
+    },
+    "kb_queue_status": {
+      "arguments": "",
+      "documentation": "Polling intervals, overflow and secureInputPID."
+    },
+    "kb_queue_stop": {
+      "arguments": "",
+      "documentation": "Stop polling; events are preserved."
+    },
+    "kb_wait": {
+      "arguments": "until_release=False, poll_interval=None",
+      "documentation": "Wait for a key press, or with until_release=True for all keys up -> secs."
+    },
+    "linearize": {
+      "arguments": "w, spec=_KEEP",
+      "documentation": "old = linearize(w, gamma) makes every colour and texture value linear light\nfor a display whose light is its input raised to gamma (one value, or\n[r, g, b]). Drawing and blending then happen in a 16-bit float frame and a\nlast pass writes display values. linearize(w, table) takes an (N, 3) table\ninstead: the display value 0..1 for each of N evenly spaced linear values.\nlinearize(w, None) turns it off; linearize(w) only reports the setting.\n\nIt costs one more full-screen pass per frame. The gamma or table must come\nfrom a photometer; psychmetal does not measure the display."
+    },
+    "link_info": {
+      "arguments": "w",
+      "documentation": "The DisplayPort link to the display, as a dict: lanes, laneGbps, payloadGbps\n(what it can carry), pixelGbps (what this window needs) and compressed, which\nis 1 when the picture cannot fit and the link must be using Display Stream\nCompression. Values are nan when the link cannot be identified. Under\ncompression, changing fine detail alters static detail near it.\n\nBest effort: macOS documents no interface for this, so it is read from IO\nregistry entries that can change with any system update."
+    },
+    "load_identity": {
+      "arguments": "w",
+      "documentation": "load_identity(w): no transform for what is drawn into w from now on."
+    },
+    "make_mask": {
+      "arguments": "kind, **options",
+      "documentation": "Immutable GPU coverage recipe; no texture/window/allocation on GPU required.\n\nellipse, gaussian, annulus, raised_cosine. center is x/y in normalized\nhalf-aperture units; radius, inner, edge and sigma use those units too.\nThe edge is an inward raised-cosine fade. Zero is exactly hard: each pixel\nis wholly in or out by where its centre is, so images that meet at the edge\nare never mixed.\nCoverage scales independently of carrier sampling. See GPU-MASKS.md."
+    },
+    "make_stimulus": {
+      "arguments": "kind, **options",
+      "documentation": "Reusable GPU noise/grating recipe; no window or image allocation needed.\n\nkind: 'grating' or 'noise'. Options: mean (scalar/RGB, 0..1), contrast\n(0..1), frequency (cycles/pixel), orientation and phase (degrees), seed,\ngrain (noise-cell pixels), colour, normal, opacity, aperture ('rect',\n'ellipse', 'gaussian'), sigma (fraction of aperture half-width/height).\nGrating direction is its frequency-vector direction, clockwise from +x.\nRecipe values use 0..1 independently of color_range. See GPU-STIMULI.md."
+    },
+    "make_texture": {
+      "arguments": "w, image",
+      "documentation": "tex = make_texture(w, image). Dense (H, W), (H, W, 3) or (H, W, 4): uint8\nuses 0..255; float32, float64 and bool use 0..1. Finite values clamp."
+    },
+    "mouse_events": {
+      "arguments": "w",
+      "documentation": "(events, dropped) = mouse_events(w): mouse-button presses and releases since the\nlast call, one row each: [time, button, pressed, x, y], button 1 left, 2 right,\n3 centre, x and y in window pixels. The time is the one the event carries,\nnot when it was read. The first call starts listening and returns nothing,\nso call it once before the trial."
+    },
+    "movie_frame_times": {
+      "arguments": "movie",
+      "documentation": "Each frame's presentation time in the movie, seconds, from the file."
+    },
+    "movie_sound": {
+      "arguments": "movie, rate=None",
+      "documentation": "samples = movie_sound(movie[, rate])\n\nThe movie's sound track, decoded: float32 (frames, channels), at most two\nchannels, from the first frame's time (sound that starts later begins with\nsilence), at `rate` Hz (default: the track's own). Sample i is heard at\nmovie time i / rate, the time movie_frame_times uses."
+    },
+    "next_phase": {
+      "arguments": "w, t, phase",
+      "documentation": "The next time at or after t at the given fraction of a refresh past the grid."
+    },
+    "next_refresh": {
+      "arguments": "w, t",
+      "documentation": "The next refresh at or after t."
+    },
+    "noise_values": {
+      "arguments": "w, rect, seed=None, distribution=None, chroma=None, mean=None, spread=None",
+      "documentation": "The exact values draw_noise draws, as an (H, W) or (H, W, 3) array in the colour range."
+    },
+    "open_export": {
+      "arguments": "width, height, refresh_hz=60, color=None, readback=False",
+      "documentation": "Open a standalone Metal export canvas, with no fullscreen window/display.\n\nUse ordinary drawing calls and Flip with start_movie_recording(clock='virtual').\nNo physical presentation is claimed. Requires a Metal GPU; readback=True also\nenables get_image. Dimensions are 2..8192, at most 16,777,216 pixels. The rate\nis the movie timeline's nominal refresh rate, independent of any display."
+    },
+    "open_movie": {
+      "arguments": "w, path",
+      "documentation": "movie, info = open_movie(w, path)\n\nOpens a movie file for drawing its frames: any file AVFoundation reads (.mov,\n.mp4, .m4v; H.264, HEVC, ProRes and the others the system decodes). The\nframe times are read now, without decoding. info: width and height as shown\n(turned as the file asks), frames, frameRate, duration (seconds),\nconstantRate, soundChannels and soundRate (0 without sound), codec (four\ncharacters, e.g. 'avc1', 'hvc1', 'apcn'). Frames are numbered from 0."
+    },
+    "open_offscreen_window": {
+      "arguments": "w, color=None, rect=None",
+      "documentation": "woff, rect = open_offscreen_window(w[, color, rect]) makes a window that is not shown.\n\nDraw into it with any drawing function by giving woff in place of w; what is\ndrawn stays until it is drawn over. Then draw_texture(w, woff, ...) draws\nit, as a texture, as often as you like. color is what it holds at first\n(default the window's background); an alpha of 0 makes it transparent. rect\ngives its size (default the window's; in the ProPixx mode, a sub-frame's).\nIt holds half-float values, so nothing drawn into it is rounded. Where it is\npartly transparent, drawing\nit gives what the draws made into it would have given if made there\ndirectly, soft edges included, and a global alpha applies to all of it.\nclose(woff) or close_texture frees it."
+    },
+    "open_window": {
+      "arguments": "screen=None, color=None, drawable_count=None, refresh_hz=None, readback=None, bit_depth=None, presentation='auto', export_size=None, capture_display=None, hdr=False",
+      "documentation": "w, rect, ifi = open_window([screen, background, drawable_count], refresh_hz=None, readback=None,\nbit_depth=None, presentation='auto', hdr=False)\n\nscreen is a number from screens() (0 the main display); without one the\nwindow opens on the last display. Colours default to 0..255. Use a fixed\ndisplay refresh mode for timing.\npresentation='displaylink' selects CAMetalDisplayLink pacing (macOS 14 /\niOS 17+). It supports Flip, but not QueueFlip. The default 'auto' selects\ndisplay link on iOS 17+ and direct otherwise.\nreadback=True makes frames readable by get_image. It is a diagnostic mode:\nevery frame is copied, so take no timing from it. bit_depth=10 asks for ten\nbits per channel in the frame handed to the display; the default is 8.\nhdr=True selects relative-linear floating-point EDR on a supported display,\ndisables capture by default, and preserves values above 1 in float textures\nand readback. See HDR.md; headroom is not calibrated luminance.\nThe display is captured while the window is open (capture_display, on by\ndefault except with hdr): nothing else draws on it, and Mission Control and\nSpace switching are off. Control-C or Command-period in the window stops the\nprogram. capture_display=False is for comparison only.\n\nAs the subject of a with statement the window is closed, and the cursor\nshown, when the block ends, whether it finishes, raises or is interrupted:\n\n    with pm.open_window(0, [0, 0, 0]) as (w, rect, ifi):\n        ..."
+    },
+    "play_movie": {
+      "arguments": "w, movie, first=0, count=None, refreshes=None, src_rect=None, dst_rect=None, when=None, sound='auto', gain=1",
+      "documentation": "report = play_movie(w, movie[, first, count, refreshes, src_rect, dst_rect, when, sound, gain])\n\nShows frames first .. first+count-1 (all, by default), each for the same\nwhole number of refreshes: `refreshes`, or by default the nearest whole\nnumber to the refresh rate over the movie's frame rate (refreshes_per_frame).\nNo frame is skipped, repeated more than the others, or altered; a frame the\ndisplay shows late is reported, not dropped. The first frame is shown at the\nrefresh at or after `when` (GetSecs; default: as soon as it is decoded).\nEscape, three fingers or stop() end it early.\n\nsound (the movie's sound, through PsychMetal audio; audio must be open):\n  'auto'     played when the frames play at the movie's own rate (within\n             0.2 %); otherwise not, with a warning. The default.\n  'off'      not played.\n  'resample' played faster or slower with the frames, so it stays with them,\n             its pitch moved by the same ratio.\n  'stretch'  played over the same time as the frames at its own pitch\n             (AVFoundation's spectral time-pitch algorithm).\nThe sound's first sample is scheduled for the refresh of the first frame.\n\nreport: frames (shown), submitted (refreshes), shown and late (refreshes\nthe display reported, and those shown more than half a refresh late),\nlateRefreshes, start (the refresh the first frame was aimed at),\nfirstPresented, longestIntervalMs, refreshes, rate (movie frames per second\nas played), sound (the mode used), voice, cancelled."
+    },
+    "play_timeline": {
+      "arguments": "w, frames, tracks=None, keyframes=None",
+      "documentation": "Replay the queued scene natively, blocking without per-frame host calls.\n\ntracks: N x 6 [zero-based draw index, parameter, kind, even period, amplitude,\noffset]. Parameters 0 contrast, 1 phase degrees, 2/3 x/y pixel translation;\nkinds 0 cosine, 1 periodic ramp. Only procedural draws can be animated.\nkeyframes: N x 4 [draw index, parameter, zero-based frame, value], linearly\ninterpolated with endpoint values held outside the supplied frame range.\nAll queued drawing commands (including text/shapes) count toward draw indices.\nEscape/three fingers or stop() ends playback. While it plays, another thread\ncan read input (get_mouse, mouse_events, touch_events, kb_check, the keyboard\nqueue), wait (wait_secs) and call update_timeline; other calls wait for it.\n\nThe result says what the display reported: shown samples, late ones (shown\nmore than half a refresh late; firstLateSample is the first, zero-based) and\nthe refreshes they cost, and meanSampleMs, how long a sample actually stayed\non screen, from which the stimulus's actual frequency follows. See TIMELINE.md."
+    },
+    "pop_matrix": {
+      "arguments": "w",
+      "documentation": "pop_matrix(w) restores the transform push_matrix(w) saved last."
+    },
+    "prepare_movie": {
+      "arguments": "w, movie, frames=8, max_bytes=256 * 1024 * 1024",
+      "documentation": "Decode a lookahead ring before playback. frames=0 preloads the whole movie.\n\nmax_bytes bounds decoded BGRA pixels; raises before decoding if they do not fit.\nPreloaded frames permit instant random access. Open movies default to an\neight-frame lookahead, reduced for large frames to fit 256 MiB."
+    },
+    "propixx": {
+      "arguments": "w, rate, delay=2, sequencer='auto'",
+      "documentation": "sub_rect, sub_ifi = propixx(w, rate[, delay, sequencer]) turns on a VPixx PROPixx\nfast mode: rate 4 (QUAD4X: 480 Hz, colour) or 12 (QUAD12X: 1440 Hz, grey), from\nthe 120 Hz window. propixx(w, 0) turns it off.\n\nIn the mode, every drawing function given w draws into the current sub-frame,\nwhose rect is sub_rect (a quarter of the window: 960 x 540 of the projector's\n1920 x 1080), and flip(w) ends the sub-frame. Every rate-th flip packs the\nsub-frames into one frame and flips it. Sub-frame k (from 0) goes to quadrant\nk mod 4 (top left, top right, bottom left, bottom right) and, at rate 12, to\nthe red channel for k 0-3, green for 4-7 and blue for 8-11: VPixx's order,\nwhich the projector shows in sequence. At 12 each sub-frame is shown grey,\nfrom its one channel, so draw in grey; at 4 sub-frames keep their colour.\n\nflip(w) returns (vbl, onset, flip_return, missed, slipped) for the sub-frame:\nvbl is the refresh its frame is sent at and onset when the projector shows\nit, vbl + delay refreshes + k sub-frame periods. Only the flip that completes\na frame waits; the others return at once, with the times predicted, and\nmissed and slipped are those of the frame, reported by the flip that\ncompletes it. flip(w, when) asks for the sub-frame's onset at or after when.\npropixx_times(w) gives every sub-frame's onset, from the display's report of\nits frame once that has come.\n\ndelay is the projector's latency, in refreshes, from the refresh a frame is\nsent at to the start of its first sub-frame: 2 unless given. PsychMetal does\nnot measure it; probes/propixx_order_v1.py is how to.\n\nsequencer: 'auto' (default) checks through VPixx's libdpx (propixx_status) that\na PROPixx answers, wakes it if it is asleep, puts it in the mode and reads the mode back,\nand puts it back as it was at propixx(w, 0) or close; if any of that cannot be\ndone it warns, saying to set the mode in VPixx's software, and carries on.\nTrue refuses instead, leaving the window whole. False leaves the projector\nalone. propixx_status, propixx_wake and propixx_sleep reach it directly.\n\nEach sub-frame starts as the background colour. The transform carries over\nfrom one sub-frame to the next, as across flips; push_matrix and pop_matrix\npair within a sub-frame. Sub-frames drawn when the mode is turned off are\nnot shown. queue_flip, play_timeline and play_movie are refused in the\nmode."
+    },
+    "propixx_sleep": {
+      "arguments": "",
+      "documentation": "status = propixx_sleep(): puts the PROPixx in its sleep mode (dark, LEDs\noff) through VPixx's libdpx; returns propixx_status() after. Refused when\nlibdpx or the projector cannot be reached, or the projector stays awake."
+    },
+    "propixx_status": {
+      "arguments": "",
+      "documentation": "status = propixx_status(): what VPixx's libdpx reports about the PROPixx, with\nno window needed. A dict:\n\n  library     libdpx was found and loaded; path: the file it was loaded from\n  ready       a VPixx device answered over USB\n  propixx     it is a PROPixx projector; controller: a PROPixx controller\n  awake       the projector is awake, not in its sleep mode (None if unknown)\n  program     the sequencer's program, e.g. 'RGB', 'QUAD4X', 'QUAD12X' (None\n              if unknown)\n  message     what went wrong, or ''\n\nlibdpx is VPixx's library, loaded at run time from the first of: the path in\nPSYCHMETAL_LIBDPX; the copy inside an installed pypixxlib; libdpx.dylib in a\nvpixx folder beside the package folder (for development). Opens the\nconnection, reads, and closes it. Nothing is changed."
+    },
+    "propixx_times": {
+      "arguments": "w",
+      "documentation": "times = propixx_times(w): one row for each sub-frame flipped in the ProPixx\nmode (the last time it was on, if it is off), in order: [frame, sub_frame,\nonset, status, vbl, token], frame and sub_frame counted from 0. status is the\ndisplay's report of the frame: 0 shown, and vbl is the time it reported; 1\ndropped, so none of its sub-frames was shown; 2 no report yet (or none kept),\nand vbl is the time projected; 3 GPU error, 4 no drawable. onset is vbl +\ndelay refreshes + sub_frame refreshes / rate, the refresh measured. Reports\ncome about a refresh after a frame, so read this after the trial."
+    },
+    "propixx_wake": {
+      "arguments": "",
+      "documentation": "status = propixx_wake(): wakes the PROPixx from its sleep mode through\nVPixx's libdpx; returns propixx_status() after. Refused when libdpx or the\nprojector cannot be reached, or the projector stays asleep."
+    },
+    "push_matrix": {
+      "arguments": "w",
+      "documentation": "push_matrix(w) saves the transform of what is drawn into w (the window\nor an offscreen window); pop_matrix(w) restores it. 64 deep at most."
+    },
+    "queue_cancel": {
+      "arguments": "w",
+      "documentation": "n = queue_cancel(w) abandons queued frames not yet handed to the display."
+    },
+    "queue_flip": {
+      "arguments": "w, when",
+      "documentation": "(token, pending, capacity) = queue_flip(w, when) renders what is drawn now and\nreturns at once; the frame is shown at the refresh at or after when, by a\nthread of its own. Queue frames in order of time, as far ahead as capacity\nallows (as many as fit in a gigabyte): the program can then be late by that\nmany frames without one being missed. With every store in use queue_flip\nwaits. No frame is skipped: a late one is shown at the next refresh.\nTiming is not yet validated."
+    },
+    "queue_results": {
+      "arguments": "w, wait=True",
+      "documentation": "frames = queue_results(w[, wait]) waits (unless wait is False) for the frames\nqueued since the last call and returns one row per frame: [requested time,\npresented time, status, token]; status 0 shown, 1 dropped, 2 pending, 3 GPU\nerror, 4 no drawable, 5 cancelled. The presented time is nan unless shown.\nEach frame is reported once, with its outcome. The wait ends two seconds\nafter the last frame's time; a frame still pending then is reported as\npending, and again by the next call, until ten seconds after its own time."
+    },
+    "recent_frames": {
+      "arguments": "w, count=32",
+      "documentation": "Bounded, non-draining snapshot: rows [token, status, presented, committed].\n\nStatus 0 is confirmed, 1 dropped, 2 pending, 3 GPU error, 4 no drawable.\nPending rows may be updated on later calls. Only status 0 with a positive\npresented timestamp measures presentation; committed is not presentation."
+    },
+    "rect": {
+      "arguments": "w",
+      "documentation": "The rect [0 0 width height] in pixels of the window, or of an offscreen window."
+    },
+    "refreshes_per_frame": {
+      "arguments": "refresh_hz, frame_rate",
+      "documentation": "The whole number of refreshes each movie frame is shown for: refresh_hz /\nframe_rate rounded to the nearest, a half rounded up, and at least 1.\nEvery frame is shown for the same number; the movie then plays at\nrefresh_hz / that, which play_movie reports as rate."
+    },
+    "resolution": {
+      "arguments": "screen=None, width=None, height=None, refresh_hz=None",
+      "documentation": "old = resolution(screen[, width, height]) queries or sets point dimensions\nwith no window open. Supply both width and height. Optional refresh_hz selects\na reported fixed mode within 0.01 Hz; hz=0 in queries means unknown/variable."
+    },
+    "resolutions": {
+      "arguments": "screen=None",
+      "documentation": "List of display modes: dicts with width, height (points), pixelWidth, pixelHeight, hz."
+    },
+    "rotate": {
+      "arguments": "w, angle, rx=0, ry=0, rz=1",
+      "documentation": "rotate(w, angle): everything drawn into w from now on is turned by angle\ndegrees, clockwise on the screen, about [0, 0] of the coordinates in force:\ntranslate to a point first to turn about it. The axis, for Screen's\narguments, must be [0, 0, 1] (or [0, 0, -1], which turns the other way)."
+    },
+    "run": {
+      "arguments": "fn, *args, threaded=False, **kwargs",
+      "documentation": "Run fn(*args, **kwargs) and return its result.\n\nthreaded=False: fn runs on the main thread, as under Octave's command line.\nthreaded=True: fn runs on a worker thread while the main thread services\nAppKit, as under MATLAB. Ctrl-C then makes the next flip, get_mouse or\nkb_check raise KeyboardInterrupt in fn, so its cleanup (close) runs."
+    },
+    "scale": {
+      "arguments": "w, sx, sy, sz=1",
+      "documentation": "scale(w, sx, sy): everything drawn into w from now on is scaled by sx\nand sy about [0, 0] of the coordinates in force; pens and line widths scale\nwith it. sz, for Screen's arguments, must be 1."
+    },
+    "screens": {
+      "arguments": "",
+      "documentation": "The active displays, as Screen('Screens'): a list of dicts with index (the number\nopen_window takes, 0 the main display, the one with the menu bar), name, width and\nheight (points), pixelWidth, pixelHeight, hz (0: unknown or variable), main and\nbuiltIn. open_window with no screen opens on the last one."
+    },
+    "set_mouse": {
+      "arguments": "w, x, y",
+      "documentation": "Move the cursor to (x, y) in window pixels. A hidden cursor stays hidden."
+    },
+    "show_cursor": {
+      "arguments": "",
+      "documentation": "Show the mouse cursor again."
+    },
+    "start": {
+      "arguments": "fn, *args, done=None, **kwargs",
+      "documentation": "thread = start(fn, *args, **kwargs) runs fn on a thread of its own and returns\nat once. It is for a program whose main thread must go on running a loop of\nits own: an app on an iPhone, where the main thread belongs to the app, or a\nMac program with its own window toolkit. When fn ends, done(result, error) is\ncalled on that thread; error is what fn raised, or None. A window fn left\nopen is closed first. stop() ends fn at its next frame.\n\nWhile fn runs, the main thread must stay free and must leave psychmetal to\nfn: do not wait for the thread there. A psychmetal call made there waits at\nmost 50 ms for fn's current call, then raises. One experiment runs at a time."
+    },
+    "start_movie_recording": {
+      "arguments": "w, path, codec='prores4444', scale=1, sound=True, clock='live'",
+      "documentation": "start_movie_recording(w, path, codec='prores4444', scale=1, sound=True, clock='live')\n\nRecords every frame the window presents from now on (flip, queue_flip,\nplay_timeline, play_movie) to a movie file, until stop_movie_recording or\nclose. Each frame is written once, stamped with the refresh it was aimed at,\ncounted from the first recorded frame, so a frame shown for several refreshes\nlasts that long in the movie. No frame is dropped: if the encoder falls\nbehind, flip waits for it, so a live program may run slower while recording.\n\ncodec: 'prores4444' (default; visually lossless, large), 'prores422',\n'hevc' or 'h264'. path ends in .mov (any codec), or .mp4 or .m4v (hevc,\nh264); an existing file is replaced. scale: 0.05 to 1 of the window's size,\nscaled on the GPU.\n\nsound: when audio is open (open_audio), everything it plays from now on is\nthe movie's sound track, the output's first two channels, placed by the times\nit is heard, so a sound scheduled for a frame's time is on that frame in the\nmovie. Linear PCM in .mov; AAC in .mp4 and .m4v. Audio opened after this is\nnot recorded.\n\nclock='virtual': Flip and queued/native playback use logical refresh times;\ntime inside Flip is excluded from get_secs. wait_secs counts real waits.\nNew sound commands render on that logical timeline using the same mixer;\nstop existing voices and open audio before recording. QueueFlip needs direct\npresentation and increasing logical targets. Native playback excludes decode\nand scene-sampling work; QueueResults waits do not stretch the export.\nFrame-keyed Play resolves tokens from this recording: issue it immediately\nafter QueueFlip, before later frames. Retroactive PCM edits fail the export.\nDevice diagnostics/input/audio events stay physical.\nThe clock returns to physical time at stop/close. See MOVIES.md."
+    },
+    "stop": {
+      "arguments": "",
+      "documentation": "Make the experiment's next flip, get_mouse, mouse_events, touch_events,\nkb_check, kb_queue_check, kb_queue_get_events, queue_results, wait_to_draw or\naudio_results raise KeyboardInterrupt, and end a wait_secs or an\naudio_results wait early, from any thread: what Ctrl-C does under\nrun(..., threaded=True). The experiment's own cleanup then closes the window.\nA play_timeline that is running ends at its next frame, and one about to\nstart ends at once. The next start or run clears it."
+    },
+    "stop_movie_recording": {
+      "arguments": "w",
+      "documentation": "report = stop_movie_recording(w)\n\nWaits for the last frames to be encoded and finishes the file. report: path,\ncodec, width, height, frames (movie frames written), refreshes (its length in\nrefreshes), refreshHz (the timebase: the display's nominal rate), duration\n(seconds), late (frames the display showed more than half a refresh after\ntheir aim: in the movie they are on time, live they were not), unreported,\nsound (whether the movie has a sound track), soundSeconds and soundLostSeconds\n(sound that did not reach the track: none, unless the Mac was overloaded)."
+    },
+    "text_bounds": {
+      "arguments": "w, text, size=None, font=None, wrap_width=None",
+      "documentation": "(rect, ascent) = text_bounds(w, text[, size, font, wrap_width]) measures text\nwithout drawing it: rect is [0, 0, width, height] in pixels."
+    },
+    "touch_events": {
+      "arguments": "w",
+      "documentation": "(events, dropped) = touch_events(w): what fingers on a touch screen or a\ntrackpad have done since the last call, or since the window opened, one row\neach: [time, finger, phase, x, y]. phase is 0 for a finger going down, 1 for\neach movement the system sampled, 2 for its lifting and 3 for the system\ntaking it over. finger numbers the fingers that are down, from 1. The time\nis the one the event carries. x and y are in window pixels: on a touch\nscreen where the finger is; on a trackpad the finger's place on the trackpad\nas a place in the window, the trackpad's corners being the window's.\n\nOn an iPhone or iPad fingers are also the mouse and one key, so that a\nprogram written for those runs unchanged: one finger is the pointer\n(get_mouse), a second finger down is button 1 (get_mouse, mouse_events), and\na third is the Escape key (kb_check, the keyboard queue). On a Mac the first\ncall starts listening and returns nothing, as mouse_events does, and the\ntrackpad's contacts arrive only while the pointer is over the window and the\nprogram is the active application."
+    },
+    "transcode_movie": {
+      "arguments": "source, destination, codec='h264'",
+      "documentation": "Re-encode every frame as a keyframe, without opening a display window.\n\nPreserves video sample timestamps and orientation. Audio becomes stereo PCM\nin .mov or AAC in .mp4/.m4v. h264, hevc, prores422, prores4444 are supported\nwhere the device can encode them; ProRes requires .mov. Returns frame count.\nThe previous destination survives any failed conversion."
+    },
+    "transform": {
+      "arguments": "w",
+      "documentation": "m = transform(w): the transform of what is drawn into w, as a tuple\n(a, b, c, d, tx, ty): x' = a*x + c*y + tx, y' = b*x + d*y + ty. Shapes, text,\ntextures, stimuli, shaders and polygons are transformed; clip rects, the\nmouse and text_bounds are not."
+    },
+    "translate": {
+      "arguments": "w, tx, ty, tz=0",
+      "documentation": "translate(w, tx, ty): everything drawn into w from now on is moved by\n(tx, ty) pixels: each\ntranslate, rotate and scale applies to the coordinates before those\nalready in force. tz, for Screen's arguments, must be 0."
+    },
+    "update_texture": {
+      "arguments": "w, tex, image, rect=None",
+      "documentation": "update_texture(w, tex, image) replaces a texture's image, keeping its handle.\n\nupdate_texture(w, tex, image, rect) replaces only rect, [left, top, right,\nbottom] in whole texture pixels and the size of the image, in place: use it\nto change a small part of a large texture. The image must have the\ntexture's kind (uint8 or bool, or float) and channel count."
+    },
+    "update_timeline": {
+      "arguments": "updates",
+      "documentation": "Update a running native timeline: N x 3 [draw index, parameter, value].\n\nZero-based draw indices. Parameters: contrast0, phase degrees1, x/y offset2/3.\nValues override tracks until playback ends; each batch is atomic. Call from\na second thread while play_timeline runs. No scene/resource changes allowed."
+    },
+    "version": {
+      "arguments": "",
+      "documentation": "The package version string, which the engine must match."
+    },
+    "wait_secs": {
+      "arguments": "secs, until_time=None",
+      "documentation": "wait_secs(seconds) or wait_secs('UntilTime', deadline) -> time on return.\nSleeps as a real-time (time-constraint) thread, then spins an adaptive\n0.5..20 ms margin; for relaxed waits use time.sleep. stop() and\nCtrl-C end a long wait early with KeyboardInterrupt."
+    },
+    "wait_to_draw": {
+      "arguments": "w, target, budget=None",
+      "documentation": "(woke_at, lead, deadline) = wait_to_draw(w, target[, budget=0.004]): sleep until\ndrawing must begin for a frame to present at target."
+    },
+    "window_size": {
+      "arguments": "w",
+      "documentation": "(width, height) in pixels of the window, or of an offscreen window."
+    },
+    "audio_devices": {
+      "arguments": "",
+      "documentation": "List of devices: dicts with id, name, transport, outputChannels,\ninputChannels, rate, defaultOutput, defaultInput. On iOS, the current route."
+    },
+    "audio_results": {
+      "arguments": "wait=0",
+      "documentation": "Every audio event not yet reported, oldest first, as dicts: kind ('sound\nstart', 'sound end', 'recording start', 'recording end', 'key'), id,\nrequested, time, status ('on time', 'late', 'finished', 'stopped', 'full',\n'refused', 'triggered'), frames, level, frameToken, framePresented.\nwait: seconds to wait for the first event if there are none; stop() ends it."
+    },
+    "audio_status": {
+      "arguments": "",
+      "documentation": "Dict: open, info, sounds, voices (playing or waiting), clippedSamples,\nlostEvents, recording, recordedFrames."
+    },
+    "audio_stream_status": {
+      "arguments": "sound",
+      "documentation": "capacity, queued/free/written/consumed frames, underflowFrames, sealed."
+    },
+    "click": {
+      "arguments": "rate, seconds=0.001, amplitude=0.9",
+      "documentation": "A rectangular click: its onset is its first sample."
+    },
+    "close_audio": {
+      "arguments": "",
+      "documentation": "Stops every sound and recording at once and closes audio. Safe to call twice."
+    },
+    "close_sound": {
+      "arguments": "sound",
+      "documentation": "Releases a sound. Voices already playing it finish."
+    },
+    "get_recording": {
+      "arguments": "",
+      "documentation": "(samples, rate, first_sample_time): a copy of the recording so far, as\n(frames, channels) float32. Works while it is still recording;\nfirst_sample_time is nan until it has started."
+    },
+    "input_recent": {
+      "arguments": "seconds=0.05",
+      "documentation": "(samples, rate, end_time): the newest `seconds` of the first input\nchannel, float32, and the GetSecs time just after the last sample. For level\nmeters and live displays; it does not disturb a recording."
+    },
+    "make_audio_stream": {
+      "arguments": "capacity_frames=None, channels=1",
+      "documentation": "Preallocate a refillable PCM stream at the open output rate.\n\nDefault capacity is half a second. Prefill, play once, then refill before\nqueued reaches zero. Underflow inserts silence and increments its counter.\nCapacity controls maximum buffering, not required buffering or latency."
+    },
+    "make_sound": {
+      "arguments": "samples, rate=None",
+      "documentation": "handle = make_sound(samples[, rate]) preloads a sound.\n\nsamples: (frames,) or (frames, channels), float in -1..1 or int16. One\nchannel plays on every output channel. rate: the samples' rate if not the\noutput's; it is converted here, once, never while playing."
+    },
+    "modulate": {
+      "arguments": "voice, hz, phase=0, depth=1, when=None",
+      "documentation": "Amplitude-modulates a voice from `when` (None: at once) on the nearest sample.\n\nIts samples are multiplied by 1 - depth * (1 - cos(2 pi hz t + phase)) / 2,\nt the GetSecs time of each sample: 1 at the peaks, 1 - depth at the\ntroughs, so depth=1 runs from silence to the full sound. The phase is\ncomputed from each sample's time, so it is exact at every change and the\nsame function of time as anything drawn for a frame's presentation time.\ndepth=0 ends modulation. A change at once may come before the voice starts;\nit then applies from its first sample. A timed change replaces a timed\nchange not yet due."
+    },
+    "open_audio": {
+      "arguments": "device=None, rate=None, channels=2, buffer_frames=64, routes='wired', input=False, input_device=None, input_channels=1, record_seconds=60",
+      "documentation": "info = open_audio(...) opens the audio output, and with input=True the input.\n\ndevice: an id from audio_devices(), or None for the system's output.\nrate: samples per second, or None for the device's own.\nbuffer_frames: requested; info['bufferFrames'] is what the device granted.\nroutes: 'wired' refuses Bluetooth and AirPlay, whose latency is long and\nvariable; 'any' allows them, and info['timed'] is then False.\ninput: also opens the input (recording and voice_key). On a Mac the first\ntime asks for microphone access for the program running Python.\nrecord_seconds: memory for one recording, allocated now.\n\ninfo gives the rate, channels and buffer actually in use, the output and\ninput latency (seconds) included in every reported time, and the devices."
+    },
+    "play": {
+      "arguments": "sound, when=None, frame=None, offset=0, gain=1, repeats=1",
+      "documentation": "voice = play(sound, when=None, frame=None, offset=0, gain=1, repeats=1)\n\nSchedules a sound and returns at once. when: a GetSecs time for its first\nsample, None for as soon as possible. frame: instead, the token of a frame\nqueued with queue_flip; the sound starts offset seconds after\nthat frame's projected presentation time, and audio_results reports both.\nThe sound starts on the sample nearest its time. repeats=0 plays until\nstopped. gain multiplies the samples; the sum of all voices is clipped to\n-1..1, and audio_status counts clipped samples."
+    },
+    "read_wav": {
+      "arguments": "path",
+      "documentation": "(samples, rate) from a 16-bit PCM WAV file, as (frames, channels) float in -1..1."
+    },
+    "refill_sound": {
+      "arguments": "sound, samples, final=False",
+      "documentation": "Append samples at the output rate, all-or-nothing; return written frames.\n\nfinal=True seals the stream after this block, ending playback when drained.\nAn empty floating-point block can seal it without appending. Full buffers\nraise an error; audio_stream_status reports free space without blocking."
+    },
+    "start_recording": {
+      "arguments": "when=None",
+      "documentation": "Starts recording on the sample nearest `when` (None: at once). One\nrecording at a time; a new one replaces the last one's samples."
+    },
+    "stop_recording": {
+      "arguments": "when=None",
+      "documentation": "Stops the recording on the sample nearest `when` (None: at once)."
+    },
+    "stop_sound": {
+      "arguments": "voice=None, when=None",
+      "documentation": "Stops one voice, or every voice (None), at once or at a GetSecs time, on a sample."
+    },
+    "tone": {
+      "arguments": "frequency, seconds, rate, amplitude=0.5, ramp=0.005",
+      "documentation": "A sine tone with raised-cosine onset and offset ramps (seconds)."
+    },
+    "voice_key": {
+      "arguments": "threshold, when=None, window=0.001, minimum=1",
+      "documentation": "Arms a one-shot voice key from `when` (None: at once). It triggers when\n`minimum` samples within `window` seconds reach `threshold` (absolute\namplitude, 0..1), and audio_results reports a 'key' event at the first of\nthem. minimum > 1 ignores single clicks. A new key replaces an armed one.\n\nThe time is when the sound reached the input, by the device's reported\nlatency; not when the person began to speak."
+    },
+    "white_noise": {
+      "arguments": "seconds, rate, amplitude=0.3, seed=None, ramp=0.005",
+      "documentation": "Gaussian white noise, clipped to -1..1, with ramps. A seed (a nonnegative\ninteger) repeats the same noise."
+    },
+    "close_image_pipeline": {
+      "arguments": "w, pipeline",
+      "documentation": "Release the program/pool; output textures and in-flight draws remain valid."
+    },
+    "create_image_pipeline": {
+      "arguments": "w, operations",
+      "documentation": "Prepare a list of named operations once, before timed processing.\n\ngaussian(sigma,radius), exposure(stops), color_matrix(matrix),\nconvolution(kernel), affine(matrix). All intermediate work stays on GPU."
+    },
+    "process_image": {
+      "arguments": "w, pipeline, source, destination=None",
+      "documentation": "Return a filtered texture, or replace destination with a safe snapshot.\n\nOutput dimensions equal source dimensions. Reuse destination for animation;\nclose unused outputs with close_texture. Retained draws keep their versions."
+    }
+  },
+  "namespaces": {
+    "calibration": {
+      "apply": {
+        "arguments": "w, profile",
+        "documentation": "Apply supplied SDR transfer data after checking actual render dimensions.\n\nNo monitor measurement or mode/brightness change is performed. Geometry-only\nprofiles leave the current transfer function alone. HDR transfer calibration\nrequires a separate photometric model and is deliberately refused here."
+      },
+      "deg_to_px": {
+        "arguments": "profile, degrees, axis='x', *, extent=False",
+        "documentation": "Signed offset from screen center, or centered angular extent if extent=True.\n\nOffset uses distance*tan(angle); centered width uses 2*distance*tan(angle/2).\nHorizontal/vertical geometry is independent. This is a flat-screen model."
+      },
+      "load": {
+        "arguments": "path",
+        "documentation": ""
+      },
+      "make_profile": {
+        "arguments": "pixel_size, size_mm, distance_mm, *, gamma=None, lut=None, name='', notes=''",
+        "documentation": "Create a profile from measured dimensions/distance and optional SDR transfer data."
+      },
+      "px_to_deg": {
+        "arguments": "profile, pixels, axis='x', *, extent=False",
+        "documentation": "Inverse of deg_to_px, using the same axis and offset/extent convention."
+      },
+      "save": {
+        "arguments": "profile, path",
+        "documentation": "Write a new profile; an existing file is never overwritten."
+      },
+      "validate": {
+        "arguments": "profile",
+        "documentation": "Return an independent, JSON-compatible validated schema-1 profile."
+      }
+    },
+    "readiness": {
+      "assess": {
+        "arguments": "environment, diagnostic=None, *, ifi=None, profile=None, keyboard=None, audio=None, min_samples=60, discard=0",
+        "documentation": "Pure report builder: pass/warn/fail/unknown checks, never physical certification."
+      },
+      "collect": {
+        "arguments": "w=None, *, profile=None, min_samples=60, discard=0, strict=False",
+        "documentation": "Collect metadata once; strict requires every software check to pass.\n\nThis does not open/start a keyboard queue, enable readback or submit frames.\nA profile is checked against the currently applied SDR transfer function."
+      },
+      "save": {
+        "arguments": "report, path",
+        "documentation": "Export an explicit report as new strict JSON, with unknowns encoded as null."
+      },
+      "to_html": {
+        "arguments": "report",
+        "documentation": "Static, escaped report for the phone's existing diagnostic report viewer."
+      }
+    }
+  },
+  "matlabCommands": [
+    "AudioDevices",
+    "AudioResults",
+    "AudioStatus",
+    "AudioStreamStatus",
+    "BackgroundColor",
+    "BlendFunction",
+    "Click",
+    "Clip",
+    "Close",
+    "CloseAudio",
+    "CloseImagePipeline",
+    "CloseMovie",
+    "CloseShader",
+    "CloseSound",
+    "CloseTexture",
+    "ColorRange",
+    "CreateImagePipeline",
+    "CreateShader",
+    "Diagnostic",
+    "DrawArc",
+    "DrawDots",
+    "DrawGabor",
+    "DrawLines",
+    "DrawMaskedTexture",
+    "DrawMovieFrame",
+    "DrawNoise",
+    "DrawShader",
+    "DrawStimulus",
+    "DrawText",
+    "DrawTexture",
+    "DrawTextures",
+    "Environment",
+    "ExportEnvironment",
+    "FillArc",
+    "FillOval",
+    "FillPoly",
+    "FillRect",
+    "Flip",
+    "FlipInfo",
+    "FrameArc",
+    "FrameOval",
+    "FramePoly",
+    "FrameRect",
+    "GetFlipInterval",
+    "GetImage",
+    "GetMouse",
+    "GetRecording",
+    "GetSecs",
+    "GridAnchor",
+    "HDRExposure",
+    "HDRInfo",
+    "HideCursor",
+    "InputRecent",
+    "KbCheck",
+    "KbName",
+    "KbQueueCheck",
+    "KbQueueCreate",
+    "KbQueueFlush",
+    "KbQueueGetEvents",
+    "KbQueueRelease",
+    "KbQueueStart",
+    "KbQueueStatus",
+    "KbQueueStop",
+    "KbWait",
+    "Linearize",
+    "LinkInfo",
+    "LoadIdentity",
+    "MakeAudioStream",
+    "MakeMask",
+    "MakeSound",
+    "MakeStimulus",
+    "MakeTexture",
+    "Modulate",
+    "MouseEvents",
+    "MovieFrameTimes",
+    "MovieSound",
+    "NextPhase",
+    "NextRefresh",
+    "NoiseValues",
+    "OpenAudio",
+    "OpenMovie",
+    "OpenOffscreenWindow",
+    "OpenWindow",
+    "Play",
+    "PlayMovie",
+    "PlayTimeline",
+    "PopMatrix",
+    "PrepareMovie",
+    "ProPixx",
+    "ProPixxSleep",
+    "ProPixxStatus",
+    "ProPixxTimes",
+    "ProPixxWake",
+    "ProcessImage",
+    "PushMatrix",
+    "QueueCancel",
+    "QueueFlip",
+    "QueueResults",
+    "RecentFrames",
+    "Rect",
+    "RefillSound",
+    "RefreshesPerFrame",
+    "Resolution",
+    "Resolutions",
+    "Rotate",
+    "Scale",
+    "Screens",
+    "SetMouse",
+    "ShowCursor",
+    "StartMovieRecording",
+    "StartRecording",
+    "StopMovieRecording",
+    "StopRecording",
+    "StopSound",
+    "TextBounds",
+    "Tone",
+    "TouchEvents",
+    "TranscodeMovie",
+    "Transform",
+    "Translate",
+    "UpdateTexture",
+    "Version",
+    "VoiceKey",
+    "WaitSecs",
+    "WaitToDraw",
+    "WhiteNoise",
+    "WindowSize"
+  ],
+  "matlabOpenOptions": [
+    "screen",
+    "backgroundColor",
+    "drawableCount",
+    "refreshHz",
+    "readback",
+    "bitDepth",
+    "presentation",
+    "exportSize",
+    "captureDisplay",
+    "hdr"
+  ],
+  "matlabCommandHelp": "name=lower(strtrim(name));\nif ~any(strcmpi(name,commandNames())) && ~strcmp(name,'latency')\n error('PsychMetal:Help','Unknown help topic %s.',name);\nend\nswitch name\n case {'createimagepipeline','processimage','closeimagepipeline'}\n  fprintf(['p=PsychMetal(''CreateImagePipeline'',w,ops); out=PsychMetal(''ProcessImage'',w,p,source[,out]);\\n' ...\n   'ops is a cell array of structs: gaussian, exposure, color_matrix, convolution or affine.\\n' ...\n   'Processing stays on the GPU; reuse out to bound memory. CloseImagePipeline(w,p) preserves outputs. See IMAGING.md.\\n']);\n case {'hdrinfo','hdrexposure'}\n  fprintf(['OpenWindow(struct(''hdr'',true)) enables relative-linear EDR on a supported display.\\n' ...\n   'HDRInfo(w) reports current/potential headroom; HDRExposure(w,stops) multiplies RGB by 2^stops.\\n' ...\n   'Floating texture values above 1 use EDR headroom; GetImage returns single RGB. See HDR.md.\\n']);\n case {'makeaudiostream','refillsound','audiostreamstatus'}\n  fprintf(['s=PsychMetal(''MakeAudioStream''[,capacityFrames,channels]); prefill, then Play(s).\\n' ...\n   'RefillSound(s,samples[,final]) appends frames at the output sample rate.\\n' ...\n   'AudioStreamStatus(s) reports queued/free frames and underflows. Refill before empty; final seals the stream.\\n' ...\n   'No allocation or waiting in the audio callback. See AUDIO.md.\\n']);\n case {'makestimulus','drawstimulus'}\n  fprintf(['s=PsychMetal(''MakeStimulus'',''noise'' or ''grating''[,options]);\\n' ...\n   'PsychMetal(''DrawStimulus'',w,s[,rect,mask,coverage,overrides,angle]); angle turns it about its centre.\\n' ...\n   'Options: mean (0..1 RGB), contrast, frequency (cycles/pixel), orientation/phase (degrees),\\n' ...\n   'seed, grain (pixels), colour, normal, opacity, aperture (rect/ellipse/gaussian), sigma.\\n' ...\n   'mask is a MakeMask recipe or a one-channel MakeTexture handle (0 transparent, 1 opaque);\\n' ...\n   'coverage adds a MakeMask recipe to an image mask. Same order as Python draw_stimulus. See GPU-STIMULI.md.\\n']);\n case 'openwindow'\n  fprintf(['[w,rect,ifi]=PsychMetal(''OpenWindow'' [,screen,background,drawableCount])\\n' ...\n   'Or pass a scalar options struct with those fields (screen, backgroundColor, drawableCount) and optional\\n' ...\n   'refreshHz, readback, bitDepth, hdr and presentation (auto, direct or displaylink).\\n' ...\n   'screen is a number from PsychMetal(''Screens''), 0 the main display; without one the window opens\\n' ...\n   'on the last display. Colors default to 0..255. Use a fixed display refresh mode for timing.\\n' ...\n   'readback=true makes frames readable by GetImage. It is a diagnostic mode: take no timing from it.\\n' ...\n   'bitDepth=10 asks for ten bits per channel in the frame handed to the display; the default is 8.\\n' ...\n   'The display is captured while the window is open (captureDisplay=true, the default): nothing else\\n' ...\n   'draws on it, and Mission Control and Space switching are off. Control-C or Command-period in the\\n' ...\n   'window stops the program. captureDisplay=false is for comparison only.\\n']);\n case 'getimage'\n  fprintf(['image=PsychMetal(''GetImage'',w[,rect]) returns the last flipped frame as uint8 HxWx3 RGB,\\n' ...\n   'or as uint16 running 0..1023 from a window opened with bitDepth 10.\\n' ...\n   'The pixels are copied from the frame''s own drawable after rendering and before presentation.\\n' ...\n   'rect is [left top right bottom] in whole pixels; omit it for the whole frame.\\n' ...\n   'Requires PsychMetal(''OpenWindow'',struct(''readback'',true)). It shows what the GPU rendered,\\n' ...\n   'not what the display emitted. A full frame is width*height*3 bytes; pass a rect to keep many frames.\\n']);\n case {'maketexture','updatetexture','drawtexture','drawtextures','closetexture'}\n  fprintf(['tex=PsychMetal(''MakeTexture'',w,image); PsychMetal(''UpdateTexture'',w,tex,image);\\n' ...\n   'Dense HxW, HxWx3 or HxWx4: uint8 uses 0..255; single/double/logical use 0..1. Finite values clamp.\\n' ...\n   'PsychMetal(''DrawTexture'',w,tex[,srcRect,dstRect,angle,filterMode,globalAlpha,modulateColor]);\\n' ...\n   'Rectangles use pixels; angle uses degrees; filter 0 nearest or 1 linear. Alpha/color use ColorRange.\\n' ...\n   'PsychMetal(''DrawTextures'',w,texs[,srcRects,dstRects,angles,filterModes,globalAlphas,modulateColors]);\\n' ...\n   'draws many in one call, as Screen: each argument is one value or one per draw; rects 4xN, colors 3xN/4xN.\\n' ...\n   'PsychMetal(''CloseTexture'',w,tex); handles expire permanently on close. Queued draws retain their image.\\n' ...\n   'Four storage versions per texture bound queued/in-flight updates; Flip before exhausting the pool.\\n' ...\n   'PsychMetal(''UpdateTexture'',w,tex,image,rect) replaces only rect, [left top right bottom] in texture\\n' ...\n   'pixels and the size of the image, in place: use it to change a small part of a large texture.\\n']);\n case 'blendfunction'\n  fprintf(['old=PsychMetal(''BlendFunction'',w[,''alpha''|''add''|''copy'']) sets how what is drawn from now on\\n' ...\n   'combines with what is already there. ''alpha'' (the default) covers it in proportion to alpha; ''add''\\n' ...\n   'adds colour times alpha to it, so overlapping draws sum; ''copy'' replaces it, alpha included, which\\n' ...\n   'is how to clear an offscreen window to transparent. The mode is kept across Flip.\\n']);\n case {'fillarc','framearc','drawarc'}\n  fprintf(['PsychMetal(''FillArc'',w,color,rect,startAngle,arcAngle) fills a wedge of the ellipse in rect;\\n' ...\n   'PsychMetal(''FrameArc'',w,color,rect,startAngle,arcAngle[,penWidth]) draws its arc as a band penWidth\\n' ...\n   'pixels wide (default 1) inside the edge, with no radii; DrawArc is FrameArc with a pen of 1. As Screen:\\n' ...\n   'angles in degrees, 0 at the top, increasing clockwise; arcAngle may be negative. rect may be 4xN, with\\n' ...\n   'one angle for all or one per rect. Drawn on the GPU and antialiased. A last argument (for FrameArc,\\n' ...\n   'after penWidth, penHeight and penStyle) turns each arc about its rect''s centre, in degrees clockwise.\\n']);\n case {'fillpoly','framepoly'}\n  fprintf(['PsychMetal(''FillPoly'',w,color,points) fills a polygon: points is Nx2, one [x y] per row, closed\\n' ...\n   'automatically, concave or self-crossing as you like (even-odd rule). PsychMetal(''FramePoly'',w,color,\\n' ...\n   'points[,penWidth]) strokes its outline, with round corners. Both are drawn on the GPU and antialiased;\\n' ...\n   'the cost grows with the number of points times the pixels the polygon covers. A fifth argument (after\\n' ...\n   'penWidth, or FillPoly''s isConvex, which is not needed) turns it about its bounding box''s centre, degrees clockwise.\\n']);\n case {'pushmatrix','popmatrix','loadidentity','translate','rotate','scale','transform'}\n  fprintf(['PsychMetal(''Translate'',w,tx,ty), (''Rotate'',w,degrees) and (''Scale'',w,sx,sy) change the\\n' ...\n   'transform of what is drawn into w (the window or an offscreen window) from now on. Each applies to\\n' ...\n   'the coordinates before those already in force, so Translate, then Rotate, then draw turns the drawing\\n' ...\n   'about the point translated to. Rotation is clockwise on the screen, about [0 0].\\n' ...\n   '(''PushMatrix'',w) saves it and (''PopMatrix'',w) restores it, 64 deep; (''LoadIdentity'',w) clears it.\\n' ...\n   'm=PsychMetal(''Transform'',w) is it, [a b c d tx ty]: x''=a*x+c*y+tx, y''=b*x+d*y+ty. Shapes, text, textures,\\n' ...\n   'movies, stimuli, shaders and polygons are transformed; Clip rects, the mouse and TextBounds are not.\\n' ...\n   'Psychtoolbox calls these Screen(''glTranslate'') and so on; see PTB-PORTING.md.\\n' ...\n   'Every drawing command also takes an angle, in degrees clockwise, after Screen''s own arguments:\\n' ...\n   '  FillRect, FrameRect, FillOval (w,color,rect,pen,angle; the fills ignore pen), FrameOval\\n' ...\n   '  (w,color,rect,pen,penHeight,penStyle,angle): each rect about its own centre, one angle or one each;\\n' ...\n   '  FillArc and DrawArc 6th, FrameArc 9th (after penWidth, penHeight, penStyle); DrawGabor and DrawNoise\\n' ...\n   '  8th; DrawDots 8th (after dot_type, lenient) and DrawLines 8th (after center, smooth, lenient), the whole\\n' ...\n   '  set about center; FillPoly and FramePoly 5th, about the points'' bounding box; DrawText 9th, about x,y;\\n' ...\n   '  DrawStimulus and DrawShader 7th, about the destination''s centre. See GPU-STIMULI.md.\\n']);\n case 'clip'\n  fprintf(['old=PsychMetal(''Clip'',w,rect) confines everything drawn from now on to rect, [left top right\\n' ...\n   'bottom] in whole pixels of what is drawn into. PsychMetal(''Clip'',w,[]) ends it.\\n']);\n case 'openoffscreenwindow'\n  fprintf(['[woff,rect]=PsychMetal(''OpenOffscreenWindow'',w[,color,rect]) makes a window that is not shown.\\n' ...\n   'Draw into it with any drawing command by giving woff in place of w; what is drawn stays until it\\n' ...\n   'is drawn over. Then PsychMetal(''DrawTexture'',w,woff,...) draws it, as a texture, as often as you\\n' ...\n   'like. color is what it holds at first (default the window''s background); an alpha of 0 makes it\\n' ...\n   'transparent. rect gives its size (default the window''s). It holds half-float values, so nothing\\n' ...\n   'drawn into it is rounded. Where it is partly transparent, drawing it gives what the draws made into\\n' ...\n   'it would have given if made there directly, soft edges included, and a global alpha applies to all\\n' ...\n   'of it. PsychMetal(''Close'',woff) or CloseTexture frees it.\\n']);\n case {'queueflip','queueresults','queuecancel'}\n  fprintf(['[token,pending,capacity]=PsychMetal(''QueueFlip'',w,when) renders what is drawn now and returns at\\n' ...\n   'once; the frame is shown at the refresh at or after when, by a thread of its own. Queue frames in\\n' ...\n   'order of time, as far ahead as capacity allows (as many as fit in a gigabyte): the program can then\\n' ...\n   'be late by that many frames without one being missed. With every store in use QueueFlip waits.\\n' ...\n   'frames=PsychMetal(''QueueResults'',w[,wait]) waits (unless wait is false) and returns one row per frame:\\n' ...\n   '[requestedTime presentedTime status token]; status 0 shown, 1 dropped, 2 pending, 3 GPU error,\\n' ...\n   '4 no drawable, 5 cancelled. Each frame is reported once, with its outcome; one still pending when the\\n' ...\n   'wait ends (two seconds after the last frame''s time) is reported as pending, and again by the next call,\\n' ...\n   'until ten seconds after its own time.\\n' ...\n   'n=PsychMetal(''QueueCancel'',w) abandons frames not yet handed over.\\n' ...\n   'No frame is skipped: a late one is shown at the next refresh. Timing is not yet validated.\\n']);\n case 'mouseevents'\n  fprintf(['[events,dropped]=PsychMetal(''MouseEvents'',w) returns mouse-button presses and releases since the\\n' ...\n   'last call, one row each: [time button pressed x y], button 1 left, 2 right, 3 centre, x y in window\\n' ...\n   'pixels. The time is the one the event carries, not when it was read. The first call starts\\n' ...\n   'listening and returns nothing, so call it once before the trial.\\n']);\n case 'touchevents'\n  fprintf(['[events,dropped]=PsychMetal(''TouchEvents'',w) returns what fingers on the trackpad have done since the\\n' ...\n   'last call, or since the window opened, one row each: [time finger phase x y]. phase is 0 for a finger\\n' ...\n   'going down, 1 for each movement sampled, 2 for its lifting, 3 for the system taking it over. finger\\n' ...\n   'numbers the fingers that are down, from 1. x y are the finger''s place on the trackpad as a place in\\n' ...\n   'the window, in pixels: the trackpad''s corners are the window''s. The time is the one the event\\n' ...\n   'carries. The first call starts listening and returns nothing, so call it once before the trial.\\n' ...\n   'Contacts arrive only while the pointer is over the window and this application is active.\\n']);\n case 'linearize'\n  fprintf(['PsychMetal(''Linearize'',w,gamma) makes every colour and texture value linear light for a display\\n' ...\n   'whose light is its input raised to gamma (one value, or [r g b]). Drawing and blending then happen\\n' ...\n   'in a 16-bit float frame and a last pass writes display values. PsychMetal(''Linearize'',w,table)\\n' ...\n   'takes an Nx3 table instead: the display value 0..1 for each of N evenly spaced linear values.\\n' ...\n   'PsychMetal(''Linearize'',w,[]) turns it off. It costs one more full-screen pass per frame.\\n' ...\n   'The table or gamma must come from a photometer; PsychMetal does not measure the display.\\n']);\n case {'createshader','closeshader','drawshader'}\n  fprintf('Custom Metal fragment functions: see CUSTOM-SHADERS.md for ABI, limits and lifecycle.\\n');\n case 'drawmaskedtexture'\n  fprintf(['PsychMetal(''DrawMaskedTexture'',w,texture,mask[,src,dst,angle,filter,alpha,tint,coverage]);\\n' ...\n   'Analytic/image coverage in destination coordinates, rotating with the image. See MASKED-IMAGES.md.\\n']);\n case 'makemask'\n  fprintf(['mask=PsychMetal(''MakeMask'',kind[,options]) creates a reusable analytic GPU mask recipe.\\n' ...\n   'Kinds: ellipse, gaussian, annulus, raised_cosine. See GPU-MASKS.md for geometry/edge units.\\n' ...\n   'edge 0 is exactly hard: each pixel is wholly in or out, so images meeting there are never mixed.\\n' ...\n   'Pass a recipe as DrawStimulus mask, or use its coverage argument with an image mask.\\n']);\n\n case {'startmovierecording','stopmovierecording'}\n  fprintf(['PsychMetal(''StartMovieRecording'',w,path[,struct(''codec'',''prores4444'',''scale'',1)]) records every frame\\n' ...\n   'the window presents (Flip, QueueFlip, PlayTimeline, PlayMovie) until StopMovieRecording or Close. Each frame is\\n' ...\n   'written once, stamped with the refresh it was aimed at; a frame held for several refreshes lasts that long.\\n' ...\n   'No frame is dropped: if the encoder falls behind, Flip waits. Codecs: prores4444 (default), prores422, hevc,\\n' ...\n   'h264; .mov for any, .mp4 or .m4v for hevc and h264. scale 0.05 to 1. sound (default true): with audio\\n' ...\n   'open, what it plays is the movie''s sound track, placed by the times it is heard.\\n' ...\n   'report=PsychMetal(''StopMovieRecording'',w): path, codec, width, height, frames, refreshes, refreshHz,\\n' ...\n   'duration, late (frames shown late live, on time in the movie), unreported, sound, soundSeconds,\\n' ...\n   'soundLostSeconds. See MOVIES.md.\\n']);\n case {'transcodemovie','preparemovie','openmovie','movieframetimes','drawmovieframe','playmovie','refreshesperframe','closemovie','moviesound'}\n  fprintf(['[movie,info]=PsychMetal(''OpenMovie'',w,path) opens any movie AVFoundation reads (.mov, .mp4, .m4v;\\n' ...\n   'H.264, HEVC, ProRes, ...). info: width, height (as shown), frames, frameRate, duration, constantRate,\\n' ...\n   'soundChannels, soundRate, codec. Frames are numbered from 1. times=PsychMetal(''MovieFrameTimes'',movie).\\n' ...\n   'PsychMetal(''DrawMovieFrame'',w,movie,index[,srcRect,dstRect,angle,filterMode,globalAlpha,modulateColor])\\n' ...\n   'draws one frame as DrawTexture draws a texture.\\n' ...\n   'report=PsychMetal(''PlayMovie'',w,movie[,options]) shows each frame for the same whole number of refreshes\\n' ...\n   '(default: RefreshesPerFrame(refresh rate, frame rate), the nearest, a half rounded up). Options: first,\\n' ...\n   'count, refreshes, srcRect, dstRect, when, sound (''auto'' plays the sound only at the movie''s own rate,\\n' ...\n   '''off'', ''resample'' moves its pitch with the speed, ''stretch'' keeps its pitch), gain.\\n' ...\n   'samples=PsychMetal(''MovieSound'',movie[,rate]): the sound track, frames x channels, from the first frame.\\n' ...\n   'PsychMetal(''CloseMovie'',movie). See MOVIES.md.\\n']);\n case 'playtimeline'\n  fprintf(['result=PsychMetal(''PlayTimeline'',w,frames[,tracks,keyframes]) replays queued window draws natively.\\n' ...\n   'tracks: N x 6 [one-based draw index, parameter, kind, even period, amplitude, offset].\\n' ...\n   'keyframes: N x 4 [one-based draw index, parameter, zero-based frame, value], linearly interpolated.\\n' ...\n   'Parameters: 0 contrast, 1 phase degrees, 2/3 x/y translation; kinds: 0 cosine, 1 ramp.\\n' ...\n   'Escape cancels. result.shown counts the samples the display reported shown, result.late those shown\\n' ...\n   'late (firstLateSample the first, one-based), and meanSampleMs is how long a sample actually stayed on\\n' ...\n   'screen. Live updates and cancellation from another thread are Python-only: MATLAB and Octave run\\n' ...\n   'nothing else while PlayTimeline blocks. See TIMELINE.md.\\n']);\n\n case {'drawtext','textbounds'}\n  fprintf(['[rect,ascent]=PsychMetal(''DrawText'',w,text[,x,y,color,size,font,wrapWidth]) draws text with its\\n' ...\n   'top left at x,y in pixels; [] for x centres each line and [] for y centres the block. Newlines\\n' ...\n   'separate lines, and wrapWidth (pixels) breaks lines between words. size is in pixels (default a\\n' ...\n   'thirtieth of the window height); font is a name (default Helvetica). rect is where it was drawn.\\n' ...\n   'A 9th argument turns it by that many degrees, clockwise, about x,y (the middle where centred).\\n' ...\n   '[rect,ascent]=PsychMetal(''TextBounds'',w,text[,size,font,wrapWidth]) measures without drawing.\\n' ...\n   'Text is drawn in order with everything else. Each new line, font or size is rendered once and kept.\\n']);\n case 'linkinfo'\n  fprintf(['info=PsychMetal(''LinkInfo'',w) reports the DisplayPort link to the display: lanes, laneGbps,\\n' ...\n   'payloadGbps (what it can carry), pixelGbps (what this window needs) and compressed, which is 1 when\\n' ...\n   'the picture cannot fit and the link must be using Display Stream Compression. Fields are NaN when\\n' ...\n   'the link cannot be identified. Under compression, changing fine detail alters static detail near it.\\n' ...\n   'Best effort: macOS documents no interface for this, so it is read from IO registry entries that\\n' ...\n   'can change with any system update.\\n']);\n case {'flip','flipinfo','diagnostic','getflipinterval','latency'}\n  fprintf(['[predictedOrConfirmed,onset,returned,missed,slipped]=PsychMetal(''Flip'',w[,when]);\\n' ...\n   'The timestamps are predictions; the display reports when the frame was shown about a refresh later.\\n' ...\n   'A GPU failure or no drawable raises an error. A frame that was submitted but\\n' ...\n   'never shown does not: Flip returns its projected time, and info=PsychMetal(''FlipInfo'',w) reports\\n' ...\n   'dropped for the last Flip and droppedFrames for the session, with confirmed, slipped, queueMs, flipMs.\\n' ...\n   'The display reports on a frame about a refresh after Flip returns; until then\\n' ...\n   'confirmed and dropped are both false, and the next Flip makes them about the next frame. In a loop\\n' ...\n   'that flips every refresh, read droppedFrames when the trial is over: it counts every frame reported\\n' ...\n   'never shown, queued ones included, whenever its report came.\\n' ...\n   'With when, Flip hands the frame over and returns at once, however far ahead when is. A Flip\\n' ...\n   'without when made before that frame''s refresh shows its frame at the refresh after it: that Flip\\n' ...\n   'waits until half a refresh before the earlier frame''s refresh, so a loop is held there.\\n' ...\n   'Predictions are not measured light onset. Variable refresh is not validated.\\n' ...\n   'PsychMetal(''Diagnostic'',w) drains pending work and returns confirmed history and stage timings.\\n' ...\n   'GetFlipInterval returns a period estimated from confirmed frame indices, or the initial nominal period.\\n']);\n case {'kbqueuecreate','kbqueuestart','kbqueuestop','kbqueueflush','kbqueuerelease','kbqueuecheck','kbqueuegetevents','kbqueuestatus'}\n  fprintf(['PsychMetal(''KbQueueCreate''[,denseMask256,pollSeconds]); PsychMetal(''KbQueueStart'');\\n' ...\n   '[events,dropped]=PsychMetal(''KbQueueGetEvents''); events are [detectionTime,HIDcode,pressed].\\n' ...\n   '[pressed,firstPress,firstRelease,lastPress,lastRelease]=PsychMetal(''KbQueueCheck'');\\n' ...\n   'KbQueueStop preserves events. Flush clears events/summaries and discards scans overlapping flush.\\n' ...\n   'KbQueueRelease frees the queue. KbQueueStatus reports polling intervals, overflow and secureInputPID.\\n' ...\n   'Where the application is allowed Input Monitoring, times are those the key events carry, and\\n' ...\n   'KbQueueStatus.eventTimestamps is 1; otherwise they are the times of the polling scans. See KEYBOARD-QUEUE.md.\\n']);\n case 'waitsecs'\n  fprintf(['PsychMetal(''WaitSecs'',seconds) or (''UntilTime'',deadline) sleeps as a real-time (time-constraint)\\n' ...\n   'thread, then spins an adaptive 0.5..20 ms margin.\\n' ...\n   'For relaxed waits use pause(seconds). KbWait uses relaxed polling.\\n']);\n case 'screens'\n  fprintf(['[screens,info]=PsychMetal(''Screens'') lists the active displays: screens are the numbers\\n' ...\n   'OpenWindow takes, 0 the main display (the one with the menu bar), as Screen(''Screens''). info has\\n' ...\n   'index, name, width and height (points), pixelWidth, pixelHeight, hz (0: unknown or variable), main, builtIn.\\n' ...\n   'OpenWindow with no screen opens on the last one.\\n']);\n case {'resolution','resolutions'}\n  fprintf(['PsychMetal(''Resolution'',screen[,width,height,refreshHz]) queries or sets point dimensions with no window open.\\n' ...\n   'Supply both width and height. refreshHz selects a reported fixed mode within 0.01 Hz.\\n' ...\n   'PsychMetal(''Resolutions'',screen) lists modes; fields include pixels and Hz (0: unknown or variable).\\n']);\n case {'audiodevices','openaudio','closeaudio','audiostatus','makesound','closesound','play','stopsound','modulate', ...\n       'startrecording','stoprecording','getrecording','voicekey','inputrecent','audioresults','tone','click','whitenoise'}\n  fprintf(['Audio: one output, and optionally one input, independent of the window; times are GetSecs times.\\n' ...\n   'info=PsychMetal(''OpenAudio''[,struct(''input'',true,...)]); s=PsychMetal(''MakeSound'',samples[,rate]);\\n' ...\n   'v=PsychMetal(''Play'',s[,when,frame,offset,gain,repeats]) starts on the sample nearest when, or offset\\n' ...\n   'after a queued frame''s projected presentation; PsychMetal(''StopSound''[,v,when]).\\n' ...\n   'PsychMetal(''Modulate'',v,hz[,phase,depth,when]) multiplies v by 1-depth*(1-cos(2*pi*hz*t+phase))/2, t its\\n' ...\n   'samples'' GetSecs times, from the sample nearest when.\\n' ...\n   'PsychMetal(''StartRecording''|''StopRecording''[,when]); [x,rate,t0]=PsychMetal(''GetRecording'');\\n' ...\n   'PsychMetal(''VoiceKey'',threshold[,when,window,minimum]); [x,rate,t]=PsychMetal(''InputRecent''[,seconds]);\\n' ...\n   'events=PsychMetal(''AudioResults''[,wait]): sound, recording and key events with their times.\\n' ...\n   'x=PsychMetal(''Tone'',hz,seconds,rate[,amplitude,ramp]), (''Click'',rate[,seconds,amplitude]) and\\n' ...\n   '(''WhiteNoise'',seconds,rate[,amplitude,seed,ramp]) make sounds for MakeSound. See AUDIO.md.\\n']);\n case {'environment','exportenvironment'}\n  fprintf(['e=PsychMetal(''Environment''[,w]) reports engine, OS, GPU and interpreter versions, and with w the\\n' ...\n   'window''s Diagnostic summary (which waits for queued frames). No host or user names, no network.\\n' ...\n   'PsychMetal(''ExportEnvironment'',file[,w]) writes the same report to a new JSON file; it never overwrites.\\n']);\n case {'propixxstatus','propixxwake','propixxsleep'}\n  fprintf(['status=PsychMetal(''ProPixxStatus''): what VPixx''s libdpx (or, without it, the Datapixx MEX) reports\\n' ...\n   'about the PROPixx, with no window needed. libdpx is loaded from PSYCHMETAL_LIBDPX or a vpixx folder beside\\n' ...\n   'the package folder. A struct with library (found; path: which), ready (a VPixx device answered over USB),\\n' ...\n   'propixx (it is a PROPixx projector), controller (a PROPixx controller), awake ([] if unknown), program\\n' ...\n   '(the sequencer''s, e.g. ''RGB'', ''QUAD12X''; '''' where it cannot be read) and message (what went\\n' ...\n   'wrong, or ''''). Opens the connection, reads and closes it; nothing is changed.\\n' ...\n   'status=PsychMetal(''ProPixxWake'') wakes the projector from its sleep mode, and PsychMetal(''ProPixxSleep'')\\n' ...\n   'puts it in it; both return the status after, and are refused when the MEX or the projector cannot be reached.\\n']);\n case {'propixx','propixxtimes'}\n  fprintf(['[subRect,subIfi]=PsychMetal(''ProPixx'',w,rate[,delay=2,sequencer=''auto'']) turns on a VPixx PROPixx\\n' ...\n   'fast mode: rate 4 (QUAD4X, 480 Hz, colour) or 12 (QUAD12X, 1440 Hz, grey) from the 120 Hz window; 0 turns it off.\\n' ...\n   'Drawing commands given w then draw into the current sub-frame, subRect (960x540 of 1920x1080), and Flip\\n' ...\n   'ends it. Every rate-th Flip packs the sub-frames into one frame and flips it: sub-frame k (from 1) goes\\n' ...\n   'to quadrant mod(k-1,4)+1 (top left, top right, bottom left, bottom right) and, at 12, to red for k 1-4,\\n' ...\n   'green for 5-8 and blue for 9-12: VPixx''s order. At 12 each sub-frame is shown grey, from its one channel.\\n' ...\n   'Flip returns [vbl,onset,returned,missed,slipped] for the sub-frame: onset = vbl + delay refreshes\\n' ...\n   '+ (k-1) sub-frame periods. Only the Flip that completes a frame waits; the others return at once with\\n' ...\n   'predicted times, and missed and slipped are the frame''s, reported by the Flip that completes it.\\n' ...\n   'Flip(w,when) asks for the sub-frame''s onset at or after when. delay is the projector''s latency in\\n' ...\n   'refreshes, not measured by PsychMetal: measure it (probes/propixx_order_v1.py). sequencer ''auto''\\n' ...\n   'checks through VPixx''s libdpx (or the Datapixx MEX) that a PROPixx answers, wakes it if asleep, sets\\n' ...\n   'the mode, reads it back, and puts it back at ProPixx(w,0) or Close; if that fails it warns and carries\\n' ...\n   'on. true refuses instead, leaving the window whole; false leaves the projector alone. ProPixxStatus.\\n' ...\n   'Each sub-frame starts as the background colour; the transform carries over between sub-frames;\\n' ...\n   'PushMatrix and PopMatrix pair within one. QueueFlip, PlayTimeline and PlayMovie are refused.\\n' ...\n   'times=PsychMetal(''ProPixxTimes'',w): a row per sub-frame, [frame subFrame onset status vbl token],\\n' ...\n   'frame and subFrame from 1; status 0 shown (vbl reported by the display), 1 dropped, 2 no report yet\\n' ...\n   '(vbl projected), 3 GPU error, 4 no drawable. Read it after the trial.\\n']);\n case 'recentframes'\n  fprintf(['rows=PsychMetal(''RecentFrames'',w[,count=32]) is a snapshot of up to 256 recent frames, oldest first,\\n' ...\n   'without waiting or draining: [token status presented committed]. Status as QueueResults; a pending row\\n' ...\n   'may change later. Only status 0 with a positive presented time measures presentation.\\n']);\n case 'close'\n  fprintf('PsychMetal(''Close'',w) releases the session and input queue. Restart MATLAB/Octave to switch native versions.\\n');\n otherwise\n  fprintf('PsychMetal(''%s'', ...) \u2014 see README.md for arguments and examples.\\n',name);\nend\nend",
+  "matlabHelpers": {
+    "PsychMetalCalibration.m": "function result = PsychMetalCalibration(action,varargin)\n% Portable schema-1 setup profiles, SDR transfer data and flat-screen angles.\n% p=PsychMetalCalibration('Create',[pixelWidth pixelHeight],[widthMm heightMm],distanceMm,options)\n% options: name, notes, gamma (one/three values), or lut (Nx3 display values).\n% p=PsychMetalCalibration('Load',path); PsychMetalCalibration('Save',p,path)\n% px=PsychMetalCalibration('DegToPx',p,degrees,'x',false) % offset from center\n% px=PsychMetalCalibration('DegToPx',p,degrees,'x',true)  % centered width/height\n% deg=PsychMetalCalibration('PxToDeg',p,pixels,'x',false)\n% result=PsychMetalCalibration('Apply',w,p) % explicit SDR only; checks dimensions",
+    "PsychMetalPreflight.m": "function report=PsychMetalPreflight(w,profile,options)\n% Explicit readiness report; submits no frames and changes no device settings.\n% report=PsychMetalPreflight(w,profile,struct('minSamples',60,'discard',0,'strict',false))\n% [] for w collects environment only; [] for profile omits calibration checks.\n% Run outside timed trials: Diagnostic may wait for outstanding work.",
+    "PsychMetalFrameStats.m": "function stats = PsychMetalFrameStats(d, ifi, discard)\n% PsychMetalFrameStats  Presentation statistics from a Diagnostic history.\n%\n%   stats = PsychMetalFrameStats(d, ifi)         % use every row\n%   stats = PsychMetalFrameStats(d, ifi, 120)    % discard the first 120\n%\n% Every demo and test needs the same summary of a run, and every one of them\n% used to compute it inline. That duplication produced real errors: reporting\n% the rate from the MEDIAN interval, which hides dropped frames entirely, and\n% counting gaps across rows that were not adjacent confirmed presentations.\n% One implementation, used everywhere, is the point of this function.\n%\n% Returns:\n%   frames          rows considered after the discard\n%   confirmed       rows with a confirmed presentedTime\n%   unconfirmed     rows without one\n%   achievedHz      from the MEAN interval. Not the median: a loop that\n%                   presents on nine refreshes out of ten still has a median\n%                   interval of exactly one refresh.\n%   medianIntervalMs, p99IntervalMs, minIntervalMs, maxIntervalMs\n%   spreadMs        p99 minus median, the number to quote for stability\n%   onePerRefresh   adjacent confirmed pairs exactly one refresh apart\n%   skipped         adjacent confirmed pairs more than one refresh apart\n%   gaps            the rounded gap for each adjacent confirmed pair\n%   leadMedianMs    submit to presented, where the history provides it\n%\n% SPDX-License-Identifier: MIT"
+  },
+  "counterparts": {
+    "PsychMetalError": "Python exception type",
+    "background_color": "BackgroundColor",
+    "blend_function": "BlendFunction",
+    "clip": "Clip",
+    "close": "Close",
+    "close_movie": "CloseMovie",
+    "close_shader": "CloseShader",
+    "close_texture": "CloseTexture",
+    "color_range": "ColorRange",
+    "create_shader": "CreateShader",
+    "diagnostic": "Diagnostic",
+    "draw_arc": "DrawArc",
+    "draw_dots": "DrawDots",
+    "draw_gabor": "DrawGabor",
+    "draw_lines": "DrawLines",
+    "draw_masked_texture": "DrawMaskedTexture",
+    "draw_movie_frame": "DrawMovieFrame",
+    "draw_noise": "DrawNoise",
+    "draw_shader": "DrawShader",
+    "draw_stimulus": "DrawStimulus",
+    "draw_text": "DrawText",
+    "draw_texture": "DrawTexture",
+    "draw_textures": "DrawTextures",
+    "environment_report": "Environment",
+    "export_environment_report": "ExportEnvironment",
+    "fill_arc": "FillArc",
+    "fill_oval": "FillOval",
+    "fill_poly": "FillPoly",
+    "fill_rect": "FillRect",
+    "flip": "Flip",
+    "flip_info": "FlipInfo",
+    "frame_arc": "FrameArc",
+    "frame_oval": "FrameOval",
+    "frame_poly": "FramePoly",
+    "frame_rect": "FrameRect",
+    "frame_stats": "PsychMetalFrameStats",
+    "get_flip_interval": "GetFlipInterval",
+    "get_image": "GetImage",
+    "get_mouse": "GetMouse",
+    "get_secs": "GetSecs",
+    "grid_anchor": "GridAnchor",
+    "hdr_exposure": "HDRExposure",
+    "hdr_info": "HDRInfo",
+    "hide_cursor": "HideCursor",
+    "kb_check": "KbCheck",
+    "kb_name": "KbName",
+    "kb_queue_check": "KbQueueCheck",
+    "kb_queue_create": "KbQueueCreate",
+    "kb_queue_flush": "KbQueueFlush",
+    "kb_queue_get_events": "KbQueueGetEvents",
+    "kb_queue_release": "KbQueueRelease",
+    "kb_queue_start": "KbQueueStart",
+    "kb_queue_status": "KbQueueStatus",
+    "kb_queue_stop": "KbQueueStop",
+    "kb_wait": "KbWait",
+    "linearize": "Linearize",
+    "link_info": "LinkInfo",
+    "load_identity": "LoadIdentity",
+    "make_mask": "MakeMask",
+    "make_stimulus": "MakeStimulus",
+    "make_texture": "MakeTexture",
+    "mouse_events": "MouseEvents",
+    "movie_frame_times": "MovieFrameTimes",
+    "movie_sound": "MovieSound",
+    "next_phase": "NextPhase",
+    "next_refresh": "NextRefresh",
+    "noise_values": "NoiseValues",
+    "open_export": "OpenWindow: exportSize options",
+    "open_movie": "OpenMovie",
+    "open_offscreen_window": "OpenOffscreenWindow",
+    "open_window": "OpenWindow",
+    "play_movie": "PlayMovie",
+    "play_timeline": "PlayTimeline",
+    "pop_matrix": "PopMatrix",
+    "prepare_movie": "PrepareMovie",
+    "propixx": "ProPixx",
+    "propixx_sleep": "ProPixxSleep",
+    "propixx_status": "ProPixxStatus",
+    "propixx_times": "ProPixxTimes",
+    "propixx_wake": "ProPixxWake",
+    "push_matrix": "PushMatrix",
+    "queue_cancel": "QueueCancel",
+    "queue_flip": "QueueFlip",
+    "queue_results": "QueueResults",
+    "recent_frames": "RecentFrames",
+    "rect": "Rect",
+    "refreshes_per_frame": "RefreshesPerFrame",
+    "resolution": "Resolution",
+    "resolutions": "Resolutions",
+    "rotate": "Rotate",
+    "run": "Python host event-loop helper",
+    "scale": "Scale",
+    "screens": "Screens",
+    "set_mouse": "SetMouse",
+    "show_cursor": "ShowCursor",
+    "start": "Python app worker helper",
+    "start_movie_recording": "StartMovieRecording",
+    "stop": "Python app worker helper",
+    "stop_movie_recording": "StopMovieRecording",
+    "text_bounds": "TextBounds",
+    "touch_events": "TouchEvents",
+    "transcode_movie": "TranscodeMovie",
+    "transform": "Transform",
+    "translate": "Translate",
+    "update_texture": "UpdateTexture",
+    "update_timeline": "Python concurrent timeline helper",
+    "version": "Version",
+    "wait_secs": "WaitSecs",
+    "wait_to_draw": "WaitToDraw",
+    "window_size": "WindowSize",
+    "audio_devices": "AudioDevices",
+    "audio_results": "AudioResults",
+    "audio_status": "AudioStatus",
+    "audio_stream_status": "AudioStreamStatus",
+    "click": "Click",
+    "close_audio": "CloseAudio",
+    "close_sound": "CloseSound",
+    "get_recording": "GetRecording",
+    "input_recent": "InputRecent",
+    "make_audio_stream": "MakeAudioStream",
+    "make_sound": "MakeSound",
+    "modulate": "Modulate",
+    "open_audio": "OpenAudio",
+    "play": "Play",
+    "read_wav": "Python WAV convenience reader",
+    "refill_sound": "RefillSound",
+    "start_recording": "StartRecording",
+    "stop_recording": "StopRecording",
+    "stop_sound": "StopSound",
+    "tone": "Tone",
+    "voice_key": "VoiceKey",
+    "white_noise": "WhiteNoise",
+    "close_image_pipeline": "CloseImagePipeline",
+    "create_image_pipeline": "CreateImagePipeline",
+    "process_image": "ProcessImage"
+  },
+  "sharedRecipeContract": "--------------------------------------------------- namespace { void only(const std::vector<pm::Option> &options, const char *const *allowed, size_t count, const std::string &what) { for (const pm::Option &o : options) { bool known = false; for (size_t i = 0; i < count; i++) known = known || o.name == allowed[i]; if (!known) throw pm::Error(pm::kErrGeneral, \"Unknown \" + what + \" option: \" + o.name); } } double number(const pm::Option &o, size_t count = 1) { if (o.isText || o.numbers.size() != count) throw pm::Error(pm::kErrGeneral, \"Invalid option: \" + o.name + (count == 1 ? \" must be one number.\" : \" must be numbers.\")); return o.numbers[0]; } pm::ArrayView viewOf(const double *p, size_t n) { pm::ArrayView v{}; v.data = p; v.type = pm::ScalarType::Float64; v.ndim = 1; v.shape[0] = n; v.strides[0] = sizeof(double); return v; } std::array<double,15> applyStimulus(std::array<double,15> p, const std::vector<pm::Option> &options) { static const char *const names[] = {\"mean\", \"contrast\", \"frequency\", \"orientation\", \"phase\", \"seed\", \"grain\", \"colour\", \"normal\", \"opacity\", \"aperture\", \"sigma\"}; only(options, names, 12, \"stimulus\"); for (const pm::Option &o : options) { if (o.name == \"mean\") { if (o.isText || (o.numbers.size() != 1 && o.numbers.size() != 3)) throw pm::Error(pm::kErrGeneral, \"Invalid option: mean must be one number or three.\"); for (int c = 0; c < 3; c++) p[1 + c] = o.numbers[o.numbers.size() == 3 ? c : 0]; } else if (o.name == \"aperture\") { static const char *const kinds[] = {\"rect\", \"ellipse\", \"gaussian\"}; int k = -1; for (int i = 0; i < 3; i++) if (o.isText && o.text == kinds[i]) k = i; if (k < 0) throw pm::Error(pm::kErrGeneral, \"Invalid option: aperture must be rect, ellipse or gaussian.\"); p[13] = k; } else { for (int i = 1; i < 12; i++) if (o.name == names[i]) p[i == 11 ? 14 : 3 + i] = number(o); } } return pm::checkStimulus(viewOf(p.data(), p.size())); } } std::array<double,15> pm::makeStimulus(const std::string &kind, const std::vector<pm::Option> &options) { if (kind != \"grating\" && kind != \"noise\") fail(\"kind must be grating or noise.\"); std::array<double,15> p = {kind == \"noise\" ? 1.0 : 0.0, .5, .5, .5, 1, .02, 0, 0, 1, 1, 0, 0, 1, 0, .35}; return applyStimulus(p, options); } std::array<double,15> pm::stimulusWith(const pm::ArrayView &recipe, const std::vector<pm::Option> &options) { return applyStimulus(pm::checkStimulus(recipe), options); } std::array<double,8> pm::makeMask(const std::string &kind, const std::vector<pm::Option> &options) { static const char *const kinds[] = {\"ellipse\", \"gaussian\", \"annulus\", \"raised_cosine\"}; int k = -1; for (int i = 0; i < 4; i++) if (kind == kinds[i]) k = i; if (k < 0) fail(\"Unknown mask kind; it is ellipse, gaussian, annulus or raised_cosine.\"); std::array<double,8> p = {(double)k, .35, k == 2 ? .5 : 0, 1, k == 2 ? .05 : k == 3 ? .1 : 0, 0, 0, 0}; static const char *const ring[] = {\"inner\", \"radius\", \"edge\", \"center\", \"invert\"}; static const char *const gauss[] = {\"sigma\", \"center\", \"invert\"}; if (k == 1) only(options, gauss, 3, kind + \" mask\"); else only(options, k == 2 ? ring : ring + 1, k == 2 ? 5 : 4, kind + \" mask\"); for (const pm::Option &o : options) { if (o.name == \"center\") { number(o, 2); p[5] = o.numbers[0]; p[6] = o.numbers[1]; } else if (o.name == \"sigma\") p[1] = number(o); else if (o.name == \"inner\") p[2] = number(o); else if (o.name == \"radius\") p[3] = number(o); else if (o.name == \"edge\") p[4] = number(o); else if (o.name == \"invert\") p[7] = number(o); } return pm::checkMask(viewOf(p.data(), p.size())); }",
+  "schemas": {
+    "calibration": [
+      "distanceMm",
+      "gamma",
+      "lut",
+      "name",
+      "notes",
+      "pixelSize",
+      "schemaVersion",
+      "sizeMm"
+    ],
+    "readiness": [
+      "audio",
+      "checks",
+      "environment",
+      "keyboard",
+      "physicalCalibrationVerified",
+      "physicalTimingVerified",
+      "profile",
+      "schemaVersion",
+      "softwareReadiness",
+      "timing",
+      "window"
+    ],
+    "readinessTiming": [
+      "adjacentIntervals",
+      "confirmed",
+      "errorStatuses",
+      "expectedIFI",
+      "frames",
+      "longIntervals",
+      "measuredHz",
+      "shortIntervals",
+      "unconfirmed"
+    ]
+  },
+  "setupDefaults": {
+    "preflight": "o=struct('minSamples',60,'discard',0,'strict',false);"
+  },
+  "matlabCalibrationActions": [
+    "apply",
+    "create",
+    "degtopx",
+    "load",
+    "pxtodeg",
+    "save",
+    "validate"
+  ],
+  "reportBackingRecords": {
+    "HDRInfo": "bool enabled=false;double currentHeadroom=1,potentialHeadroom=1,exposure=0;",
+    "EnvironmentInfo": "std::string engineVersion, platform, osVersion, gpuName; bool gpuAvailable, debuggerAttached;",
+    "TimelineResult": "uint64_t submitted, firstToken, lastToken; bool cancelled; double expectedRefreshHz, lastQueueMs, lastFlipMs; bool lastConfirmed; uint64_t shown, late, lateRefreshes; double firstLateSample, meanSampleMs, longestIntervalMs;",
+    "StartupRecord": "uint64_t token; int status; double presentedTime; double callbackTime; int gpuDone; double committedTime;",
+    "FlipResult": "double time; bool confirmed; double slipRefreshes; double gridPeriod; double queueMs; double callMs; double returnTime; uint64_t token;",
+    "FlipStatus": "bool confirmed, dropped; uint64_t droppedFrames;",
+    "QueueResult": "uint64_t token; double pending, capacity;",
+    "QueuedFrame": "uint64_t token; double requested, presented; int status;",
+    "GridAnchor": "double anchor; double period; double samples;",
+    "WaitToDrawResult": "double wokeAt; double lead; double deadline;",
+    "DisplayMode": "double pointWidth, pointHeight, pixelWidth, pixelHeight, refreshHz;",
+    "ScreenInfo": "double index, pointWidth, pointHeight, pixelWidth, pixelHeight, refreshHz; bool main, builtIn; std::string name;",
+    "LinkInfo": "double lanes; double laneGbps; double payloadGbps; double pixelGbps; double compressed;",
+    "MouseState": "double x, y; std::array<bool, 3> buttons;",
+    "MouseEvent": "double time; int button; bool pressed; double x, y;",
+    "TouchEvent": "double time; int finger; int phase; double x, y;",
+    "KeyState": "bool anyDown; double secs; std::array<bool, 256> down; double securePid;",
+    "KbQueueStatus": "bool created, running; double pollInterval, lastScanInterval, maxScanInterval; uint64_t scans, dropped; double secureInputPID; bool eventTimestamps; uint64_t eventStamped; uint64_t pollStamped; double maxEventDelayMs;",
+    "KeyEvent": "double time; int key; bool pressed;",
+    "KbCheck": "bool pressed; std::array<double, 256> firstPress, firstRelease, lastPress, lastRelease;",
+    "AudioInfo": "double rate = 0; uint32_t channels = 0, bufferFrames = 0; double outputLatency = 0; std::string device, transport; bool timed = false; bool input = false; double inputRate = 0; uint32_t inputChannels = 0, inputBufferFrames = 0; double inputLatency = 0; std::string inputDevice, inputTransport; double recordSeconds = 0;",
+    "AudioDevice": "int64_t id; std::string name, transport; uint32_t outputChannels, inputChannels; double rate; bool isDefaultOutput, isDefaultInput;",
+    "AudioStatus": "bool open = false; AudioInfo info; uint64_t sounds = 0, voices = 0; uint64_t clippedSamples = 0, lostEvents = 0; bool recording = false; uint64_t recordedFrames = 0;",
+    "AudioStreamStatus": "uint64_t capacity=0, queued=0, free=0, written=0, consumed=0, underflowFrames=0; bool sealed=false;",
+    "Recording": "std::vector<float> samples; uint64_t frames = 0; uint32_t channels = 0; double rate = 0; double firstSampleTime = 0; bool recording = false;",
+    "InputRecent": "std::vector<float> samples; double rate = 0; double endTime = 0;",
+    "AudioEvent": "AudioEventKind kind; uint64_t id; double requested, time; AudioEventStatus status; double frames; double level; uint64_t frameToken; double framePresented;",
+    "FrameRecord": "uint64_t token; double projected; double presented; int status; double scheduledAt; double callback; int commandStatus; double requestedTime; double gpuStart, gpuEnd; double presentRequest; double committedAt; double drawableAcquireMs, encodeMs;",
+    "DiagnosticSummary": "double confirmedPresentations, missingPresentedTimes; double lastTargetErrorMs, lastConfirmDelayMs; double renderWidth, renderHeight, inFlight, drawableCount; double measuredRefreshHz, gridSamples, noDrawable; double leadEstimateMs, pipelineEstimateMs, gpuEstimateMs; bool readbackEnabled; double shapesAppended, shapesEncoded; double texturesCreated, texturesDrawn, textureAllocations, lastTextureUploadMs; Rect4 lastShapeRect, lastShapeColor; Rect4 screenSafeAreaInsets; double backingScaleFactor; bool displayCaptured;",
+    "MovieInfo": "double width = 0, height = 0; double frames = 0; double frameRate = 0; double duration = 0; double keyframeInterval=0; bool constantRate = true; double soundChannels = 0, soundRate = 0; std::string codec;",
+    "MovieResult": "uint64_t submitted = 0, firstToken = 0, lastToken = 0; uint64_t frames = 0; bool cancelled = false; double start = 0; double firstPresented = 0; uint64_t shown = 0, late = 0, lateRefreshes = 0; double expectedRefreshHz = 0, longestIntervalMs = 0; double audioStartOffsetMs=NAN,audioEndOffsetMs=NAN,audioVideoDriftMs=NAN; uint64_t voice = 0;",
+    "MovieRecording": "std::string path, codec; bool virtualClock = false; double width = 0, height = 0; double frames = 0; double refreshes = 0; double refreshHz = 0; double duration = 0; double late = 0; double unreported = 0; bool sound = false; double soundSeconds = 0; double soundLostSeconds = 0;"
+  },
+  "errorWarningIdentifiers": [
+    "PsychMetal:Audio",
+    "PsychMetal:AudioInterrupted",
+    "PsychMetal:AudioRoute",
+    "PsychMetal:Debugger",
+    "PsychMetal:DisplayCapture",
+    "PsychMetal:DisplayMapping",
+    "PsychMetal:DrainTimeout",
+    "PsychMetal:DrawableSize",
+    "PsychMetal:Error",
+    "PsychMetal:InputMonitoring",
+    "PsychMetal:Interrupted",
+    "PsychMetal:Metal",
+    "PsychMetal:Microphone",
+    "PsychMetal:Mode",
+    "PsychMetal:NativeException",
+    "PsychMetal:Pipeline",
+    "PsychMetal:Recording",
+    "PsychMetal:Screen",
+    "PsychMetal:Shader",
+    "PsychMetal:UnknownRefreshRate",
+    "PsychMetal:WindowOrigin"
+  ]
+}
